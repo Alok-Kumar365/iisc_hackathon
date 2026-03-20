@@ -1,0 +1,2970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Unified Coders — AI Adaptive Onboarding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* 
+   DESIGN SYSTEM — Dark Cyberpunk / Graph-Noir
+ */
+:root{
+  --bg:#04060e;--s1:#080c18;--s2:#0d1120;--s3:#111829;--s4:#182035;
+  --cyan:#00f5d4;--blue:#3b82f6;--violet:#8b5cf6;--amber:#f59e0b;
+  --red:#f43f5e;--green:#22c55e;--pink:#ec4899;
+  --cyana:rgba(0,245,212,.09);--bluea:rgba(59,130,246,.09);--violeta:rgba(139,92,246,.09);
+  --text:#e2e8f0;--muted:#566070;--dim:#1c2438;
+  --mono:'IBM Plex Mono',monospace;--sans:'Manrope',sans-serif;
+  --r:8px;--rl:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* Grid pattern */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,245,212,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,245,212,.025) 1px,transparent 1px);
+  background-size:40px 40px}
+/* Noise */
+body::after{content:'';position:fixed;inset:0;opacity:.025;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--s4);border-radius:2px}
+
+/* ══ NAV ══ */
+#nav{position:fixed;top:0;left:0;right:0;height:54px;z-index:300;
+  display:flex;align-items:center;justify-content:space-between;padding:0 1.25rem;
+  background:rgba(4,6,14,.92);backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(0,245,212,.08)}
+.nav-brand{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:.88rem;font-weight:700;cursor:pointer;user-select:none}
+.brand-mark{width:26px;height:26px;background:linear-gradient(135deg,var(--cyan),var(--blue));
+  border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0}
+.brand-accent{color:var(--cyan)}
+.nav-links{display:flex;gap:1px}
+.nl{padding:5px 12px;border-radius:6px;font-size:.68rem;font-weight:700;cursor:pointer;
+  color:var(--muted);transition:all .15s;letter-spacing:.05em;text-transform:uppercase;border:1px solid transparent}
+.nl:hover{color:var(--text);background:var(--s2)}
+.nl.on{color:var(--cyan);background:var(--cyana);border-color:rgba(0,245,212,.12)}
+.nav-right{display:flex;align-items:center;gap:.5rem}
+.ls-badge{font-family:var(--mono);font-size:.6rem;font-weight:700;padding:3px 9px;
+  border-radius:10px;display:flex;align-items:center;gap:5px;letter-spacing:.06em;cursor:default}
+.ls-badge.ok{color:var(--cyan);background:var(--cyana);border:1px solid rgba(0,245,212,.18)}
+.ls-badge.warn{color:var(--amber);background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.18)}
+.nav-user-btn{display:flex;align-items:center;gap:6px;cursor:pointer;padding:4px 10px;
+  border:1px solid rgba(255,255,255,.07);border-radius:16px;transition:all .18s;font-size:.72rem;color:var(--muted)}
+.nav-user-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.nav-avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--violet));
+  display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:800;color:#000;flex-shrink:0}
+
+/* ══ PAGES ══ */
+.pg{display:none;padding-top:54px;min-height:100vh;position:relative;z-index:1}
+.pg.on{display:block}
+
+/* ══ HERO ══ */
+.hero{min-height:calc(100vh - 54px);display:grid;place-items:center;padding:3rem 1.5rem;text-align:center;position:relative;overflow:hidden}
+.aurora{position:absolute;border-radius:50%;filter:blur(110px);pointer-events:none;opacity:.14}
+.a1{width:560px;height:560px;background:radial-gradient(var(--cyan),transparent 70%);top:-180px;left:-130px;animation:drift 14s ease-in-out infinite}
+.a2{width:480px;height:480px;background:radial-gradient(var(--violet),transparent 70%);bottom:-120px;right:-80px;animation:drift 11s ease-in-out infinite reverse}
+.a3{width:320px;height:320px;background:radial-gradient(var(--blue),transparent 70%);top:38%;left:42%;animation:drift 9s ease-in-out infinite 2s}
+@keyframes drift{0%,100%{transform:translate(0,0)}33%{transform:translate(28px,-22px)}66%{transform:translate(-18px,18px)}}
+.hero-inner{position:relative;max-width:680px}
+.hero-chip{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.62rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(0,245,212,.18);
+  border-radius:20px;padding:5px 14px;margin-bottom:1.875rem;background:var(--cyana);animation:up .8s ease both}
+.hero-chip::before{content:'';width:5px;height:5px;background:var(--cyan);border-radius:50%;box-shadow:0 0 8px var(--cyan);animation:blink 2s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+h1.hero-h{font-size:clamp(2.4rem,6vw,4.6rem);font-weight:900;line-height:1.05;
+  letter-spacing:-.045em;margin-bottom:1.2rem;animation:up .8s .1s ease both}
+.hl{background:linear-gradient(120deg,var(--cyan) 0%,#60a5fa 45%,var(--violet) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{font-size:1rem;color:var(--muted);line-height:1.85;margin-bottom:2.25rem;font-weight:300;animation:up .8s .2s ease both}
+.hero-btns{display:flex;gap:.625rem;justify-content:center;flex-wrap:wrap;animation:up .8s .3s ease both}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+  background:rgba(0,245,212,.07);border:1px solid rgba(0,245,212,.07);
+  border-radius:var(--rl);overflow:hidden;margin-top:2.25rem;animation:up .8s .4s ease both}
+.hs{background:var(--s1);padding:.875rem;text-align:center}
+.hs-n{font-family:var(--mono);font-size:1.4rem;font-weight:700;color:var(--cyan);display:block}
+.hs-l{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+.belt-wrap{overflow:hidden;position:relative;margin-top:1.875rem;animation:up .8s .5s ease both}
+.belt-wrap::before,.belt-wrap::after{content:'';position:absolute;top:0;bottom:0;width:70px;z-index:2;pointer-events:none}
+.belt-wrap::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
+.belt-wrap::after{right:0;background:linear-gradient(-90deg,var(--bg),transparent)}
+.belt{display:flex;gap:8px;animation:scrollbelt 28s linear infinite;width:max-content}
+.belt-item{display:flex;align-items:center;gap:5px;padding:5px 12px;
+  border:1px solid var(--dim);border-radius:6px;background:var(--s1);
+  font-size:.68rem;color:var(--muted);white-space:nowrap;flex-shrink:0}
+.belt-id{font-family:var(--mono);color:var(--cyan);font-weight:700;font-size:.62rem}
+@keyframes scrollbelt{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ══ BUTTONS ══ */
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:var(--r);
+  font-family:var(--sans);font-size:.82rem;font-weight:700;cursor:pointer;
+  transition:all .16s;border:none;letter-spacing:.01em;white-space:nowrap}
+.btn-primary{background:var(--cyan);color:#000;padding:.7rem 1.625rem;box-shadow:0 0 22px rgba(0,245,212,.18)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 0 40px rgba(0,245,212,.32);filter:brightness(1.06)}
+.btn-outline{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.1);padding:.7rem 1.375rem}
+.btn-outline:hover{border-color:var(--cyan);color:var(--cyan);background:var(--cyana)}
+.btn-sm{padding:.38rem .875rem;font-size:.72rem}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,.06);padding:.38rem .875rem;font-size:.72rem}
+.btn-ghost:hover{color:var(--text);border-color:rgba(255,255,255,.14)}
+.btn-danger{background:rgba(244,63,94,.07);color:var(--red);border:1px solid rgba(244,63,94,.16);padding:.36rem .75rem;font-size:.7rem}
+.btn-danger:hover{background:rgba(244,63,94,.16)}
+.btn:disabled{opacity:.32;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+
+/* ══ APP SHELL ══ */
+.app-shell{display:grid;grid-template-columns:420px 1fr;min-height:calc(100vh - 54px)}
+@media(max-width:1000px){.app-shell{grid-template-columns:380px 1fr}}
+@media(max-width:760px){.app-shell{grid-template-columns:1fr}}
+
+/* ══ SIDEBAR — Redesigned ══ */
+.sidebar{
+  background:linear-gradient(180deg,var(--s1) 0%,rgba(8,12,24,.98) 100%);
+  border-right:1px solid rgba(0,245,212,.08);
+  display:flex;flex-direction:column;
+  overflow-y:auto;position:sticky;top:54px;max-height:calc(100vh - 54px)}
+
+/* Section wrappers */
+.sb-section{border-bottom:1px solid rgba(255,255,255,.05);padding:1.125rem 1.25rem}
+.sb-section:last-of-type{border-bottom:none}
+
+/* Section header */
+.sb-head{display:flex;align-items:center;gap:10px;margin-bottom:1rem}
+.sb-step{width:22px;height:22px;border-radius:6px;background:var(--cyan);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:.65rem;font-weight:900;color:#000;flex-shrink:0}
+.sb-title{font-size:.82rem;font-weight:800;color:var(--text);letter-spacing:-.01em}
+.sb-subtitle{font-size:.68rem;color:var(--muted);margin-top:1px}
+
+/* Mode buttons */
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode-opt{
+  padding:.75rem .5rem;border-radius:10px;
+  border:1.5px solid rgba(255,255,255,.07);
+  background:var(--s3);cursor:pointer;
+  text-align:center;transition:all .2s;
+  font-size:.73rem;color:var(--muted);font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:5px}
+.mode-opt:hover{border-color:rgba(0,245,212,.3);color:var(--text);background:rgba(0,245,212,.04);transform:translateY(-1px)}
+.mode-opt.on{border-color:var(--cyan);background:rgba(0,245,212,.1);color:var(--cyan);box-shadow:0 0 16px rgba(0,245,212,.08)}
+.mode-icon{font-size:1.25rem;line-height:1}
+.mode-desc{font-size:.6rem;color:inherit;opacity:.75;font-weight:500;line-height:1.3;margin-top:1px}
+
+/* Textareas */
+.ta-wrap{position:relative}
+textarea{
+  width:100%;
+  background:rgba(4,6,14,.9);
+  border:1.5px solid rgba(255,255,255,.09);
+  border-radius:10px;
+  padding:.875rem 1rem;
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:.8rem;
+  line-height:1.7;
+  resize:vertical;
+  transition:border-color .18s, box-shadow .18s;
+  min-height:130px;
+  display:block}
+textarea:focus{
+  outline:none;
+  border-color:var(--cyan);
+  box-shadow:0 0 0 3px rgba(0,245,212,.07),inset 0 1px 0 rgba(0,245,212,.05)}
+textarea::placeholder{color:var(--muted);font-size:.76rem}
+.ta-counter{position:absolute;bottom:8px;right:10px;font-family:var(--mono);
+  font-size:.58rem;color:var(--dim);pointer-events:none}
+
+/* File drop */
+.fdrop{
+  border:1.5px dashed rgba(255,255,255,.1);
+  border-radius:8px;padding:.6rem .875rem;
+  display:flex;align-items:center;gap:8px;
+  cursor:pointer;transition:all .2s;
+  background:rgba(4,6,14,.6);position:relative;margin-top:.625rem}
+.fdrop:hover{border-color:var(--cyan);background:rgba(0,245,212,.05)}
+.fdrop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.fdrop-icon{font-size:.95rem;flex-shrink:0}
+.fdrop-text{flex:1}
+.fdrop-lbl{font-size:.72rem;color:var(--muted);font-weight:600}
+.fdrop-hint{font-size:.62rem;color:var(--dim);margin-top:1px}
+.fdrop-name{font-size:.68rem;color:var(--green);font-weight:600}
+
+/* Domain chips */
+.dchips{display:flex;flex-wrap:wrap;gap:6px}
+.dchip{
+  padding:5px 12px;border-radius:20px;
+  border:1.5px solid rgba(255,255,255,.07);
+  background:var(--s3);
+  font-size:.7rem;font-weight:700;
+  cursor:pointer;transition:all .18s;color:var(--muted)}
+.dchip:hover{border-color:rgba(139,92,246,.4);color:var(--text)}
+.dchip.on{border-color:var(--violet);background:rgba(139,92,246,.12);color:#c4b5fd}
+
+/* Toggle options */
+.tog-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.525rem .75rem;border-radius:8px;
+  border:1px solid rgba(255,255,255,.05);
+  background:var(--s3);cursor:pointer;transition:background .16s}
+.tog-row:hover{background:var(--s4)}
+.tog-label-wrap{display:flex;flex-direction:column;gap:1px}
+.tog-label{font-size:.77rem;font-weight:700;color:var(--text)}
+.tog-desc{font-size:.62rem;color:var(--muted)}
+.tog{width:34px;height:19px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.1);
+  border-radius:10px;cursor:pointer;position:relative;transition:all .2s;flex-shrink:0}
+.tog.on{background:var(--cyan);border-color:var(--cyan)}
+.tog::after{content:'';position:absolute;top:2px;left:2px;width:13px;height:13px;
+  background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tog.on::after{transform:translateX(15px)}
+
+/* Generate button area */
+.sb-actions{padding:1rem 1.25rem;
+  background:linear-gradient(transparent,rgba(8,12,24,.99) 40%);
+  position:sticky;bottom:0;margin-top:auto}
+.err-msg{font-size:.7rem;color:var(--red);margin-top:.45rem;display:none;
+  text-align:center;padding:.4rem .6rem;background:rgba(244,63,94,.06);
+  border-radius:6px;border:1px solid rgba(244,63,94,.15)}
+
+/* ══ MAIN CONTENT ══ */
+.main{padding:1.375rem;overflow-y:auto;display:flex;flex-direction:column;gap:1.125rem}
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:480px;text-align:center;gap:1.125rem;padding:2.5rem 2rem}
+.wlc-icon{font-size:3.2rem;animation:float 5s ease infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.wlc-title{font-size:1.3rem;font-weight:800;letter-spacing:-.025em}
+.wlc-sub{font-size:.82rem;color:var(--muted);max-width:400px;line-height:1.8}
+.feat-pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:480px}
+.fp{display:flex;align-items:center;gap:5px;padding:4px 11px;
+  border:1px solid rgba(255,255,255,.06);border-radius:18px;font-size:.68rem;color:var(--muted);background:var(--s1)}
+.fp em{color:var(--cyan);font-style:normal}
+
+/* ══ PANEL ══ */
+.panel{background:var(--s1);border:1px solid rgba(255,255,255,.05);border-radius:var(--rl);overflow:hidden;animation:up .4s ease both}
+.ph{display:flex;align-items:center;gap:9px;padding:.8rem 1.125rem;
+  border-bottom:1px solid rgba(255,255,255,.05);background:var(--s2)}
+.pi{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;background:var(--s3);border:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.pt{font-weight:700;font-size:.875rem;letter-spacing:-.01em}
+.pb-tag{margin-left:auto;font-family:var(--mono);font-size:.6rem;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:.05em}
+.pb{padding:1.125rem}
+
+/* SCORE RING */
+.score-row{display:flex;align-items:center;gap:1.375rem;flex-wrap:wrap}
+.ring-wrap{position:relative;width:108px;height:108px;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.rb{fill:none;stroke:var(--s3);stroke-width:9}
+.rf{fill:none;stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset 1.8s cubic-bezier(.16,1,.3,1)}
+.rl2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rn{font-family:var(--mono);font-size:1.6rem;font-weight:700;line-height:1}
+.rs{font-size:.56rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:1px}
+
+/* SKILL BARS */
+.sbar-item{margin-bottom:.65rem}
+.sbi-head{display:flex;justify-content:space-between;font-size:.73rem;margin-bottom:3px}
+.sbi-n{font-weight:600}
+.sbi-l{color:var(--muted);font-size:.66rem}
+.bar-track{background:var(--s3);border-radius:3px;height:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width 1.5s cubic-bezier(.16,1,.3,1)}
+
+/* GAP MATRIX */
+.gap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.55rem}
+.gap-card{background:var(--s2);border:1px solid rgba(255,255,255,.05);border-radius:var(--r);
+  padding:.7rem .825rem;position:relative;overflow:hidden;transition:transform .16s}
+.gap-card:hover{transform:translateY(-1px)}
+.gap-card::before{content:'';position:absolute;top:0;left:0;width:3px;bottom:0;border-radius:3px 0 0 3px}
+.gc-crit::before{background:var(--red)}.gc-mod::before{background:var(--amber)}.gc-min::before{background:var(--green)}
+.gc-skill{font-weight:700;font-size:.8rem;margin-bottom:.25rem}
+.gc-flow{display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:.65rem;color:var(--muted)}
+.gc-badge{font-family:var(--mono);font-size:.56rem;font-weight:700;padding:2px 6px;
+  border-radius:3px;letter-spacing:.05em;display:inline-block;margin-top:.35rem}
+.gb-c{background:rgba(244,63,94,.1);color:var(--red);border:1px solid rgba(244,63,94,.2)}
+.gb-m{background:rgba(245,158,11,.1);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+.gb-n{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+
+/* ROADMAP */
+.roadmap{position:relative;padding-left:1.625rem}
+.roadmap::before{content:'';position:absolute;left:.5rem;top:0;bottom:0;width:1.5px;
+  background:linear-gradient(to bottom,var(--cyan),var(--blue),var(--violet))}
+.rm-phase{position:relative;margin-bottom:1.125rem}
+.rm-dot{position:absolute;left:-1.25rem;width:17px;height:17px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-family:var(--mono);
+  font-size:.58rem;font-weight:700;color:#000;top:3px;box-shadow:0 0 12px currentColor}
+.rm-ph-head{display:flex;align-items:center;gap:.7rem;cursor:pointer;margin-bottom:.55rem;
+  padding:.575rem .8rem;background:var(--s2);border:1px solid rgba(255,255,255,.04);
+  border-radius:var(--r);transition:border-color .16s}
+.rm-ph-head:hover{border-color:rgba(255,255,255,.1)}
+.rm-ph-name{font-family:var(--mono);font-weight:700;font-size:.77rem}
+.rm-ph-obj{font-size:.68rem;color:var(--muted);margin-top:1px}
+.rm-ph-meta{margin-left:auto;font-size:.65rem;color:var(--muted);display:flex;gap:.7rem}
+.rm-chevron{color:var(--muted);font-size:.68rem;flex-shrink:0}
+.rm-courses{display:flex;flex-direction:column;gap:.35rem;padding-left:.2rem}
+.rm-course{background:var(--s2);border:1px solid rgba(255,255,255,.04);
+  border-radius:var(--r);padding:.575rem .8rem;display:flex;align-items:flex-start;gap:.575rem;transition:all .16s}
+.rm-course:hover{border-color:rgba(0,245,212,.18);transform:translateX(2px)}
+.rc-id{font-family:var(--mono);font-size:.58rem;font-weight:700;color:var(--cyan);
+  background:var(--cyana);border:1px solid rgba(0,245,212,.12);border-radius:3px;
+  padding:1px 5px;flex-shrink:0;white-space:nowrap;margin-top:1px}
+.rc-body{flex:1;min-width:0}
+.rc-title{font-weight:600;font-size:.75rem;margin-bottom:1px}
+.rc-why{font-size:.66rem;color:var(--muted);line-height:1.55}
+.rc-right{display:flex;flex-direction:column;gap:3px;align-items:flex-end;flex-shrink:0}
+.rc-pri{font-family:var(--mono);font-size:.56rem;font-weight:700;padding:1px 5px;border-radius:3px;letter-spacing:.04em}
+.p-must{background:rgba(244,63,94,.1);color:var(--red);border:1px solid rgba(244,63,94,.18)}
+.p-rec{background:rgba(245,158,11,.1);color:var(--amber);border:1px solid rgba(245,158,11,.18)}
+.p-opt{background:rgba(0,245,212,.07);color:var(--cyan);border:1px solid rgba(0,245,212,.1)}
+.rc-wk{font-size:.6rem;color:var(--muted)}
+
+/* METRICS */
+.met-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem}
+.met-card{background:var(--s2);border:1px solid rgba(255,255,255,.05);border-radius:var(--r);padding:.8rem;text-align:center}
+.met-val{font-family:var(--mono);font-size:1.45rem;font-weight:700;line-height:1;margin-bottom:.2rem}
+.met-lbl{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+
+/* RT TRACE */
+.rt-block{background:var(--s2);border:1px solid rgba(255,255,255,.05);border-left:2.5px solid var(--cyan);
+  border-radius:0 var(--r) var(--r) 0;padding:.7rem .9rem;margin-bottom:.45rem}
+.rt-block h4{font-family:var(--mono);font-size:.6rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--cyan);margin-bottom:.25rem}
+.rt-block p{color:var(--muted);line-height:1.65;font-size:.76rem}
+
+/* X-RAY */
+.xray-box{background:rgba(0,0,0,.65);border:1px solid rgba(0,245,212,.12);border-radius:var(--rl);
+  padding:1rem;font-family:var(--mono);font-size:.68rem;line-height:1.75;
+  color:rgba(0,245,212,.65);white-space:pre-wrap;max-height:400px;overflow-y:auto}
+
+/* STR CHIPS */
+.str-list{display:flex;flex-wrap:wrap;gap:5px}
+.str-chip{display:flex;align-items:center;gap:4px;padding:3px 9px;
+  border:1px solid rgba(34,197,94,.18);border-radius:6px;font-size:.7rem;
+  font-weight:600;color:var(--green);background:rgba(34,197,94,.06)}
+
+/* DIVIDER */
+.divd{display:flex;align-items:center;gap:.55rem;font-family:var(--mono);font-size:.58rem;
+  font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:.2rem 0}
+.divd::before,.divd::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.05)}
+.divd::before{margin-right:.55rem}.divd::after{margin-left:.55rem}
+
+/* LOADING */
+.load-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3.5rem 2rem;gap:1.375rem;min-height:440px}
+.cyber-ring{width:52px;height:52px;position:relative}
+.cyber-ring::before,.cyber-ring::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid transparent}
+.cyber-ring::before{border-top-color:var(--cyan);animation:spin .72s linear infinite}
+.cyber-ring::after{border-bottom-color:var(--violet);animation:spin 1.08s linear infinite reverse;inset:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-title{font-family:var(--mono);font-size:.9rem;color:var(--muted);font-weight:700}
+.load-steps{list-style:none;display:flex;flex-direction:column;gap:5px;width:100%;max-width:300px}
+.lsi{display:flex;align-items:center;gap:7px;font-size:.73rem;color:var(--dim);transition:color .3s}
+.lsi.act{color:var(--cyan)}.lsi.done{color:var(--green)}
+.lsi-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+/* ══ NOTIFICATIONS ══ */
+#toast-container{position:fixed;bottom:1.25rem;right:1.25rem;z-index:1000;
+  display:flex;flex-direction:column;gap:.4rem;pointer-events:none;max-width:320px}
+.toast{padding:.65rem .9rem;border-radius:var(--r);font-size:.74rem;font-weight:600;
+  display:flex;align-items:flex-start;gap:8px;animation:toastIn .28s cubic-bezier(.16,1,.3,1);
+  box-shadow:0 10px 36px rgba(0,0,0,.7);pointer-events:all;position:relative;overflow:hidden;width:100%}
+.toast.ok  {background:rgba(8,12,24,.97);border:1px solid rgba(34,197,94,.3);border-left:3px solid var(--green)}
+.toast.err {background:rgba(8,12,24,.97);border:1px solid rgba(244,63,94,.3);border-left:3px solid var(--red)}
+.toast.info{background:rgba(8,12,24,.97);border:1px solid rgba(0,245,212,.22);border-left:3px solid var(--cyan)}
+.toast.warn{background:rgba(8,12,24,.97);border:1px solid rgba(245,158,11,.3);border-left:3px solid var(--amber)}
+.toast-icon{font-size:.9rem;flex-shrink:0;margin-top:1px}
+.toast-body{flex:1;min-width:0}
+.toast-title{font-weight:800;font-size:.72rem;line-height:1.2;margin-bottom:1px}
+.toast.ok   .toast-title{color:var(--green)}
+.toast.err  .toast-title{color:var(--red)}
+.toast.info .toast-title{color:var(--cyan)}
+.toast.warn .toast-title{color:var(--amber)}
+.toast-msg{font-size:.68rem;color:var(--muted);line-height:1.45}
+.toast-close{opacity:.35;font-size:.7rem;cursor:pointer;flex-shrink:0;margin-top:1px}
+.toast-close:hover{opacity:.8}
+.toast-bar{position:absolute;bottom:0;left:0;height:2px;animation:toastBar linear forwards}
+.toast.ok   .toast-bar{background:var(--green)}
+.toast.err  .toast-bar{background:var(--red)}
+.toast.info .toast-bar{background:var(--cyan)}
+.toast.warn .toast-bar{background:var(--amber)}
+@keyframes toastIn{from{opacity:0;transform:translateX(32px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastBar{from{width:100%}to{width:0%}}
+
+/* ══ MODAL ══ */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(9px);
+  z-index:400;display:flex;align-items:center;justify-content:center;padding:1rem;animation:fadeIn .18s ease}
+.modal{background:var(--s1);border:1px solid rgba(255,255,255,.09);border-radius:18px;
+  width:100%;max-width:460px;max-height:88vh;overflow-y:auto;animation:scaleIn .2s ease;position:relative}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--cyan) 50%,transparent);border-radius:18px 18px 0 0}
+.modal-head{display:flex;align-items:center;justify-content:space-between;
+  padding:1.125rem 1.375rem;border-bottom:1px solid rgba(255,255,255,.05)}
+.modal-title{font-weight:800;font-size:1rem;letter-spacing:-.02em}
+.modal-close{background:transparent;border:none;color:var(--muted);cursor:pointer;
+  font-size:1.1rem;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.modal-close:hover{background:var(--s3);color:var(--text)}
+.modal-body{padding:1.375rem}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.auth-tabs{display:flex;border:1px solid rgba(255,255,255,.06);border-radius:var(--r);
+  padding:3px;margin-bottom:1.375rem;background:var(--s2)}
+.auth-tab{flex:1;padding:.48rem;border-radius:6px;text-align:center;font-size:.76rem;font-weight:700;
+  cursor:pointer;transition:all .18s;color:var(--muted);border:1px solid transparent}
+.auth-tab.on{background:var(--s3);color:var(--cyan);border-color:rgba(0,245,212,.14)}
+
+/* ══ FORMS ══ */
+.form-group{margin-bottom:.9rem}
+.form-label{font-family:var(--mono);font-size:.59rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.35rem}
+.form-input,.form-select{width:100%;background:var(--s3);border:1px solid rgba(255,255,255,.07);
+  border-radius:var(--r);padding:.6rem .8rem;color:var(--text);font-family:var(--sans);
+  font-size:.8rem;transition:border-color .16s}
+.form-input:focus,.form-select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,245,212,.05)}
+.form-input::placeholder{color:var(--dim)}
+.form-select option{background:var(--s3)}
+.form-textarea{width:100%;background:var(--s3);border:1px solid rgba(255,255,255,.07);border-radius:var(--r);
+  padding:.6rem .8rem;color:var(--text);font-family:var(--sans);font-size:.8rem;resize:vertical;
+  min-height:72px;line-height:1.6;transition:border-color .16s}
+.form-textarea:focus{outline:none;border-color:var(--cyan)}
+.form-hint{font-size:.65rem;color:var(--muted);margin-top:.22rem}
+.form-err{font-size:.7rem;color:var(--red);margin-top:.25rem}
+
+/* ══ BADGE ══ */
+.badge{font-family:var(--mono);font-size:.58rem;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.06em;display:inline-block}
+.badge-admin{background:var(--violeta);color:#c4b5fd;border:1px solid rgba(139,92,246,.22)}
+.badge-learner{background:var(--cyana);color:var(--cyan);border:1px solid rgba(0,245,212,.18)}
+.badge-active{background:rgba(34,197,94,.09);color:var(--green);border:1px solid rgba(34,197,94,.18)}
+.badge-inactive{background:rgba(244,63,94,.07);color:var(--red);border:1px solid rgba(244,63,94,.14)}
+.badge-beg{background:var(--cyana);color:var(--cyan);border:1px solid rgba(0,245,212,.14)}
+.badge-int{background:rgba(245,158,11,.07);color:var(--amber);border:1px solid rgba(245,158,11,.14)}
+.badge-adv{background:rgba(34,197,94,.07);color:var(--green);border:1px solid rgba(34,197,94,.14)}
+
+/* ══ TABLE ══ */
+.tbl{width:100%;border-collapse:collapse;font-size:.76rem}
+.tbl th{text-align:left;padding:.6rem .825rem;font-family:var(--mono);font-size:.58rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid rgba(255,255,255,.05)}
+.tbl td{padding:.6rem .825rem;border-bottom:1px solid rgba(255,255,255,.03);color:var(--muted)}
+.tbl tr:hover td{background:rgba(255,255,255,.013)}
+.tbl td strong{color:var(--text)}
+
+/* ══ CATALOG ══ */
+.cat-wrap{padding:1.75rem;position:relative;z-index:1}
+.cat-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.375rem;flex-wrap:wrap;gap:.875rem}
+.cat-title{font-size:1.3rem;font-weight:900;letter-spacing:-.03em}
+.cat-sub{font-size:.74rem;color:var(--muted);margin-top:2px}
+.cat-search{background:var(--s1);border:1px solid rgba(255,255,255,.09);border-radius:var(--r);
+  padding:.48rem .8rem;color:var(--text);font-family:var(--sans);font-size:.76rem;width:190px}
+.cat-search:focus{outline:none;border-color:var(--cyan)}
+.cat-filters{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.125rem}
+.cat-chip{padding:3px 11px;border-radius:5px;font-size:.68rem;font-weight:700;cursor:pointer;
+  transition:all .18s;border:1px solid rgba(255,255,255,.06);color:var(--muted)}
+.cat-chip.on{background:var(--cyana);color:var(--cyan);border-color:rgba(0,245,212,.18)}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:.75rem}
+.cat-card{background:var(--s1);border:1px solid rgba(255,255,255,.05);border-radius:var(--rl);
+  padding:.9rem 1rem;transition:all .2s;position:relative;overflow:hidden}
+.cat-card:hover{border-color:rgba(255,255,255,.1);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.cat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1.5px}
+.cc-se::before{background:linear-gradient(90deg,var(--cyan),transparent)}
+.cc-ds::before{background:linear-gradient(90deg,var(--violet),transparent)}
+.cc-pm::before{background:linear-gradient(90deg,var(--amber),transparent)}
+.cc-des::before{background:linear-gradient(90deg,var(--pink),transparent)}
+.cc-ops::before{background:linear-gradient(90deg,var(--green),transparent)}
+.cc-ls::before{background:linear-gradient(90deg,#f97316,transparent)}
+.cc-cyb::before{background:linear-gradient(90deg,var(--red),transparent)}
+.cc-fin::before{background:linear-gradient(90deg,#84cc16,transparent)}
+
+/* ══ ADMIN ══ */
+.admin-layout{display:grid;grid-template-columns:196px 1fr;min-height:calc(100vh - 54px);overflow:hidden}
+@media(max-width:700px){.admin-layout{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
+.admin-nav{background:var(--s1);border-right:1px solid rgba(255,255,255,.05);
+  padding:1.125rem .75rem;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.an-sep{font-family:var(--mono);font-size:.58rem;font-weight:700;letter-spacing:.1em;
+  color:var(--dim);padding:.4rem .75rem;margin-bottom:.2rem;text-transform:uppercase}
+.an-item{padding:.55rem .75rem;border-radius:var(--r);font-size:.75rem;font-weight:700;cursor:pointer;
+  color:var(--muted);transition:all .15s;display:flex;align-items:center;gap:8px;
+  border:1px solid transparent;white-space:nowrap}
+.an-item:hover{background:var(--s2);color:var(--text)}
+.an-item.on{background:var(--cyana);color:var(--cyan);border-color:rgba(0,245,212,.12)}
+.admin-content{padding:1.5rem;overflow-y:auto;min-width:0}
+.admin-pane{display:none}.admin-pane.on{display:block}
+
+/* Admin stat cards */
+.adm-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.5rem}
+@media(max-width:900px){.adm-stat-grid{grid-template-columns:repeat(2,1fr)}}
+.adm-sc{background:var(--s1);border:1px solid rgba(255,255,255,.06);border-radius:var(--rl);
+  padding:1.125rem;text-align:center;position:relative;overflow:hidden}
+.adm-sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.adm-sc:nth-child(1)::before{background:var(--cyan)}.adm-sc:nth-child(2)::before{background:var(--violet)}
+.adm-sc:nth-child(3)::before{background:var(--green)}.adm-sc:nth-child(4)::before{background:var(--amber)}
+.adm-sv{font-family:var(--mono);font-size:1.875rem;font-weight:700;line-height:1;margin-bottom:.3rem}
+.adm-sl{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+
+/* Admin recent grid */
+.adm-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:.875rem;margin-bottom:1.5rem}
+@media(max-width:900px){.adm-grid-2{grid-template-columns:1fr}}
+
+/* ══ ADMIN USER CARDS ══ */
+.usr-card{background:var(--s1);border:1.5px solid rgba(255,255,255,.06);border-radius:var(--rl);
+  overflow:hidden;transition:border-color .18s,box-shadow .18s;position:relative}
+.usr-card:hover{border-color:rgba(255,255,255,.1)}
+.usr-card.selected{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,245,212,.07)}
+.usr-card-head{padding:.875rem 1rem;display:flex;align-items:center;gap:.75rem;background:var(--s2);border-bottom:1px solid rgba(255,255,255,.05)}
+.usr-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:800;color:#000;flex-shrink:0}
+.usr-card-meta{flex:1;min-width:0}
+.usr-card-name{font-weight:800;font-size:.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.usr-card-email{font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.usr-card-body{padding:.875rem 1rem}
+.usr-stat-row{display:flex;gap:.5rem;margin-bottom:.75rem}
+.usr-stat{background:var(--s2);border:1px solid rgba(255,255,255,.05);border-radius:8px;
+  padding:.4rem .625rem;text-align:center;flex:1}
+.usr-stat-v{font-family:var(--mono);font-size:.95rem;font-weight:700;line-height:1;margin-bottom:2px}
+.usr-stat-l{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.usr-card-actions{display:flex;gap:.4rem;padding:.625rem 1rem;border-top:1px solid rgba(255,255,255,.05)}
+.usr-drawer-inner{background:var(--s1);border:1.5px solid var(--cyan);border-radius:var(--rl);overflow:hidden;animation:up .25s ease}
+.usr-drawer-tabs{display:flex;background:var(--s2);border-bottom:1px solid rgba(255,255,255,.05);overflow-x:auto}
+.udt{padding:.625rem 1.125rem;font-size:.74rem;font-weight:700;cursor:pointer;color:var(--muted);
+  border-bottom:2px solid transparent;transition:all .16s;white-space:nowrap;flex-shrink:0}
+.udt:hover{color:var(--text)}.udt.on{color:var(--cyan);border-bottom-color:var(--cyan)}
+.udt-pane{display:none;padding:1.25rem}.udt-pane.on{display:block}
+.activity-item{display:flex;gap:.75rem;padding:.575rem 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.activity-item:last-child{border-bottom:none}
+.act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.act-body{flex:1}.act-title{font-size:.78rem;font-weight:600;margin-bottom:1px}.act-meta{font-size:.65rem;color:var(--muted)}
+
+/* ══ PROGRESS ══ */
+.prog-card{background:var(--s1);border:1px solid rgba(255,255,255,.05);border-radius:var(--rl);
+  padding:1rem;display:flex;align-items:center;gap:.875rem;transition:all .18s}
+.prog-card:hover{border-color:rgba(0,245,212,.12)}
+
+/* ══ HIST ══ */
+.hist-row{background:var(--s1);border:1px solid rgba(255,255,255,.05);border-radius:var(--rl);
+  padding:.8rem 1rem;display:flex;align-items:center;gap:.875rem;cursor:pointer;transition:all .16s}
+.hist-row:hover{border-color:rgba(0,245,212,.18);background:var(--s2)}
+
+/* ══ HELPERS ══ */
+.wrap{max-width:1080px;margin:0 auto;padding:1.625rem}
+.pg-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.375rem;flex-wrap:wrap;gap:.625rem}
+.pg-title{font-size:1.3rem;font-weight:900;letter-spacing:-.03em}
+.pg-sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:.875rem}
+.result-actions{display:flex;gap:.55rem;justify-content:center;padding:.4rem 0;flex-wrap:wrap}
+@media(max-width:640px){.met-grid,.hero-stats{grid-template-columns:1fr 1fr}.gap-grid{grid-template-columns:1fr}.grid-2{grid-template-columns:1fr}.adm-stat-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="toast-container"></div>
+
+<!-- ═══ NAV ═══ -->
+<nav id="nav">
+  <div class="nav-brand" onclick="goPage(STATE.user?'home':'landing')">
+    <div class="brand-mark" id="cfg-brand-mark">⚡</div><span id="cfg-brand-text">UNIFIED<span class="brand-accent">CODERS</span></span>
+  </div>
+  <div class="nav-links" id="nav-links"></div>
+  <div class="nav-right" id="nav-right">
+    <div class="ls-badge ok" id="storage-badge" title="All data saved locally in your browser">
+      <span>◈</span><span>LocalStorage</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ PAGE: LANDING ═══ -->
+<div class="pg on" id="pg-landing">
+  <div class="hero">
+    <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+    <div class="hero-inner">
+      <div class="hero-chip" id="cfg-hero-chip">ARTPARK CodeForge 2025 · Runs 100% in Your Browser</div>
+      <h1 class="hero-h">Training that<br><span class="hl">knows you already.</span></h1>
+      <p class="hero-desc" id="cfg-hero-desc">Paste a resume + job description. Our graph-based AI extracts skills via O*NET taxonomy, detects gaps, and builds a personalized pathway — all saved locally, zero server needed.</p>
+      <div class="hero-btns">
+        <button class="btn btn-primary" onclick="openAuth('login')">⚡ Get Started →</button>
+        <button class="btn btn-outline" onclick="openAuth('register')">Create Account</button>
+        <button class="btn btn-outline" onclick="goPage('catalog')">Browse Catalog</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hs"><span class="hs-n">32</span><span class="hs-l">Courses</span></div>
+        <div class="hs"><span class="hs-n">9</span><span class="hs-l">Domains</span></div>
+        <div class="hs"><span class="hs-n">100%</span><span class="hs-l">Local</span></div>
+        <div class="hs"><span class="hs-n">0</span><span class="hs-l">Hallucinations</span></div>
+      </div>
+      <div class="belt-wrap"><div class="belt" id="belt"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: HOME ═══ -->
+<div class="pg" id="pg-home">
+  <div class="wrap"><div id="home-content"></div></div>
+</div>
+
+<!-- ═══ PAGE: APP (Analyze) ═══ -->
+<div class="pg" id="pg-app">
+  <div class="app-shell">
+
+    <!-- ════ SIDEBAR — REDESIGNED ════ -->
+    <div class="sidebar">
+
+      <!-- ① MODE -->
+      <div class="sb-section">
+        <div class="sb-head">
+          <div class="sb-step">0</div>
+          <div>
+            <div class="sb-title">Analysis Mode</div>
+            <div class="sb-subtitle">Choose how the AI analyses your inputs</div>
+          </div>
+        </div>
+        <div class="mode-grid">
+          <div class="mode-opt on" onclick="setMode(this,'standard')">
+            <span class="mode-icon">🎯</span>
+            <span style="font-size:.76rem;font-weight:800">Standard</span>
+            <span class="mode-desc">Full analysis with complete pathway</span>
+          </div>
+          <div class="mode-opt" onclick="setMode(this,'compare')">
+            <span class="mode-icon">⚖️</span>
+            <span style="font-size:.76rem;font-weight:800">Compare</span>
+            <span class="mode-desc">Two candidates vs same JD</span>
+          </div>
+          <div class="mode-opt" onclick="setMode(this,'quick')">
+            <span class="mode-icon">⚡</span>
+            <span style="font-size:.76rem;font-weight:800">Quick Scan</span>
+            <span class="mode-desc">Faster, concise results</span>
+          </div>
+          <div class="mode-opt" onclick="setMode(this,'batch')">
+            <span class="mode-icon">📦</span>
+            <span style="font-size:.76rem;font-weight:800">Batch</span>
+            <span class="mode-desc">Multiple profiles at once</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ② RESUME -->
+      <div class="sb-section">
+        <div class="sb-head">
+          <div class="sb-step">1</div>
+          <div>
+            <div class="sb-title">Resume / CV</div>
+            <div class="sb-subtitle">Candidate's background, skills & experience</div>
+          </div>
+        </div>
+        <div class="ta-wrap">
+          <textarea id="ta-resume" rows="8"
+            placeholder="Paste resume text here…&#10;&#10;• Work history & job titles&#10;• Technical skills & tools&#10;• Education & certifications&#10;• Projects & achievements"
+            oninput="updateCounter('ta-resume','ctr-res')"></textarea>
+          <span class="ta-counter" id="ctr-res">0 chars</span>
+        </div>
+        <div class="fdrop">
+          <input type="file" accept=".txt" onchange="loadFile(this,'ta-resume','fn-r')">
+          <span class="fdrop-icon">📎</span>
+          <div class="fdrop-text">
+            <div class="fdrop-lbl">Upload .txt file</div>
+            <div class="fdrop-hint" id="fn-r">Click or drag a plain text file here</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ JOB DESCRIPTION -->
+      <div class="sb-section">
+        <div class="sb-head">
+          <div class="sb-step" style="background:var(--violet);color:#fff">2</div>
+          <div>
+            <div class="sb-title">Job Description</div>
+            <div class="sb-subtitle">Target role requirements & responsibilities</div>
+          </div>
+        </div>
+        <div class="ta-wrap">
+          <textarea id="ta-jd" rows="8"
+            placeholder="Paste job description here…&#10;&#10;• Role title & seniority&#10;• Required skills & tools&#10;• Responsibilities&#10;• Nice-to-have qualifications"
+            oninput="updateCounter('ta-jd','ctr-jd')"></textarea>
+          <span class="ta-counter" id="ctr-jd">0 chars</span>
+        </div>
+        <div class="fdrop">
+          <input type="file" accept=".txt" onchange="loadFile(this,'ta-jd','fn-j')">
+          <span class="fdrop-icon">📎</span>
+          <div class="fdrop-text">
+            <div class="fdrop-lbl">Upload .txt file</div>
+            <div class="fdrop-hint" id="fn-j">Click or drag a plain text file here</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ④ RESUME B (Compare mode only) -->
+      <div id="sc-cmp" style="display:none">
+        <div class="sb-section">
+          <div class="sb-head">
+            <div class="sb-step" style="background:var(--amber);color:#000">3</div>
+            <div>
+              <div class="sb-title">Resume B <span style="font-size:.68rem;font-weight:500;color:var(--muted);margin-left:4px">— Compare Mode</span></div>
+              <div class="sb-subtitle">Second candidate's background</div>
+            </div>
+          </div>
+          <textarea id="ta-rb" rows="6" placeholder="Paste second candidate's resume here…"></textarea>
+        </div>
+      </div>
+
+      <!-- ⑤ DOMAIN FOCUS -->
+      <div class="sb-section">
+        <div class="sb-head">
+          <div class="sb-step" style="background:var(--blue);color:#fff">3</div>
+          <div>
+            <div class="sb-title">Domain Focus</div>
+            <div class="sb-subtitle">Optionally narrow the analysis to one domain</div>
+          </div>
+        </div>
+        <div class="dchips" id="dchips"></div>
+        <div style="font-size:.65rem;color:var(--dim);margin-top:.625rem;display:flex;align-items:center;gap:5px">
+          <span>💡</span> Leave all unselected for a cross-domain analysis
+        </div>
+      </div>
+
+      <!-- ⑥ OPTIONS -->
+      <div class="sb-section">
+        <div class="sb-head">
+          <div class="sb-step" style="background:var(--green);color:#000">4</div>
+          <div>
+            <div class="sb-title">Output Options</div>
+            <div class="sb-subtitle">Toggle which sections appear in results</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.5rem">
+          <div class="tog-row" onclick="$el('tog-radar').classList.toggle('on')">
+            <div class="tog-label-wrap">
+              <span class="tog-label">📡 Radar Chart</span>
+              <span class="tog-desc">Visual skill comparison spider chart</span>
+            </div>
+            <div class="tog on" id="tog-radar"></div>
+          </div>
+          <div class="tog-row" onclick="$el('tog-trace').classList.toggle('on')">
+            <div class="tog-label-wrap">
+              <span class="tog-label">🔍 Reasoning Trace</span>
+              <span class="tog-desc">AI's step-by-step decision logic</span>
+            </div>
+            <div class="tog on" id="tog-trace"></div>
+          </div>
+          <div class="tog-row" onclick="$el('tog-skips').classList.toggle('on')">
+            <div class="tog-label-wrap">
+              <span class="tog-label">✂️ Skipped Courses</span>
+              <span class="tog-desc">Show courses skipped due to proficiency</span>
+            </div>
+            <div class="tog on" id="tog-skips"></div>
+          </div>
+          <div class="tog-row" onclick="$el('tog-xray').classList.toggle('on')">
+            <div class="tog-label-wrap">
+              <span class="tog-label">🔬 X-Ray JSON</span>
+              <span class="tog-desc">Raw AI response for debugging</span>
+            </div>
+            <div class="tog" id="tog-xray"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ⑦ GENERATE BUTTON -->
+      <div class="sb-actions">
+        <div style="display:flex;gap:.5rem;margin-bottom:.625rem">
+          <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="loadDemo()">🎯 Load Demo</button>
+          <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="clearAll()">🗑 Clear All</button>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;font-size:.9rem;padding:.8rem" id="ana-btn" onclick="runAnalysis()">
+          ⚡ Generate Pathway
+        </button>
+        <button class="btn btn-outline" style="width:100%;justify-content:center;margin-top:.5rem;font-size:.8rem" onclick="runDemoAnalysis()">
+          🎬 View Demo Results <span style="font-size:.65rem;opacity:.65;margin-left:4px">No API key needed</span>
+        </button>
+        <div class="err-msg" id="err-msg"></div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:.75rem;font-size:.65rem;color:var(--dim)">
+          <span style="width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block;box-shadow:0 0 6px var(--green)"></span>
+          Results save to LocalStorage automatically
+        </div>
+      </div>
+
+    </div><!-- end sidebar -->
+    <div class="main" id="main">
+      <div class="welcome">
+        <div class="wlc-icon">🧬</div>
+        <div class="wlc-title">Unified Coders Engine Ready</div>
+        <div class="wlc-sub">Paste a resume + job description. AI extracts skills via O*NET, runs graph-based gap analysis, and builds a grounded pathway — saved to your local storage.</div>
+        <div class="feat-pills">
+          <div class="fp"><em>🧠</em>O*NET Normalization</div>
+          <div class="fp"><em>🕸️</em>Graph-Based Logic</div>
+          <div class="fp"><em>💾</em>LocalStorage Persist</div>
+          <div class="fp"><em>🗺️</em>Visual Roadmap</div>
+          <div class="fp"><em>🔍</em>Reasoning Trace</div>
+          <div class="fp"><em>📡</em>Radar Chart</div>
+          <div class="fp"><em>⚖️</em>Compare Mode</div>
+          <div class="fp"><em>📜</em>Full History</div>
+        </div>
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center">
+          <button class="btn btn-primary" onclick="runDemoAnalysis()">🎬 View Demo Results</button>
+          <button class="btn btn-outline" onclick="loadDemo()">🎯 Load Demo Inputs</button>
+          <button class="btn btn-outline" onclick="goPage('history')">📜 My History</button>
+        </div>
+        <div style="font-size:.68rem;color:var(--dim);margin-top:-.25rem">
+          Demo Results shows a complete pre-built analysis instantly — no API key required
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: HISTORY ═══ -->
+<div class="pg" id="pg-history">
+  <div class="wrap">
+    <div class="pg-head">
+      <div><div class="pg-title">Analysis History</div><div class="pg-sub">Saved in your browser — click any to reload full results</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="loadHistory()">↻ Refresh</button>
+    </div>
+    <div id="hist-list"></div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: PROGRESS ═══ -->
+<div class="pg" id="pg-progress">
+  <div class="wrap">
+    <div class="pg-head"><div><div class="pg-title">My Progress</div><div class="pg-sub">Track your learning journey</div></div></div>
+    <div id="prog-content"></div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: CATALOG ═══ -->
+<div class="pg" id="pg-catalog">
+  <div class="cat-wrap">
+    <div class="cat-head">
+      <div><div class="cat-title">Course Catalog</div><div class="cat-sub">32 courses · 9 domains · O*NET normalized · AI strictly grounded to this list</div></div>
+      <input class="cat-search" id="cat-q" placeholder="🔍 Search…" oninput="renderCatalog()">
+    </div>
+    <div class="cat-filters" id="cat-filters"></div>
+    <div class="cat-grid" id="cat-grid"></div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: ADMIN ═══ -->
+<div class="pg" id="pg-admin">
+  <div class="admin-layout">
+    <div class="admin-nav">
+      <div class="an-sep">Admin Panel</div>
+      <div class="an-item on" onclick="showPane('dashboard',this)">📊 Dashboard</div>
+      <div class="an-item" onclick="showPane('users',this)">👥 Users</div>
+      <div class="an-item" onclick="showPane('courses',this)">📚 Courses</div>
+      <div class="an-item" onclick="showPane('lessons',this)">📝 Lessons</div>
+      <div class="an-item" onclick="showPane('analyses',this)">🔬 Analyses</div>
+      <div class="an-item" onclick="showPane('config',this)">⚙️ Site Config</div>
+    </div>
+    <div class="admin-content">
+      <!-- DASHBOARD -->
+      <div class="admin-pane on" id="ap-dashboard">
+        <div class="pg-head"><div><div class="pg-title">Dashboard</div><div class="pg-sub">Platform overview — all data from LocalStorage</div></div>
+          <button class="btn btn-ghost btn-sm" onclick="loadAdminDash()">↻ Refresh</button></div>
+        <div class="adm-stat-grid" id="adm-stats"></div>
+        <div class="adm-grid-2" id="adm-recent"></div>
+      </div>
+      <!-- USERS -->
+      <div class="admin-pane" id="ap-users">
+        <div class="pg-head">
+          <div><div class="pg-title">Users</div><div class="pg-sub">View and manage all registered accounts, personal data, roles and passwords</div></div>
+          <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+            <input id="usr-q" placeholder="🔍 Search name, email…" oninput="loadAdminUsers()"
+              style="background:var(--s1);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);padding:.42rem .875rem;color:var(--text);font-size:.75rem;width:200px">
+            <select id="usr-role-filter" onchange="loadAdminUsers()"
+              style="background:var(--s1);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);padding:.42rem .75rem;color:var(--text);font-size:.75rem">
+              <option value="">All Roles</option>
+              <option value="admin">Admin</option>
+              <option value="learner">Learner</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="openAddUserModal()">+ Add User</button>
+          </div>
+        </div>
+        <!-- User cards grid -->
+        <div id="usr-cards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:.875rem"></div>
+        <!-- Inline edit drawer (hidden by default) -->
+        <div id="usr-drawer" style="display:none;margin-top:1.25rem"></div>
+      </div>
+      <!-- COURSES -->
+      <div class="admin-pane" id="ap-courses">
+        <div class="pg-head">
+          <div><div class="pg-title">Courses</div><div class="pg-sub">Manage the course catalog</div></div>
+          <button class="btn btn-primary btn-sm" onclick="openAddCourseModal()">+ Add Course</button>
+        </div>
+        <div class="panel"><div class="pb" style="padding:0;overflow-x:auto">
+          <table class="tbl"><thead><tr><th>ID</th><th>Title</th><th>Domain</th><th>Level</th><th>Duration</th><th>Lessons</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="crs-tbody"></tbody></table></div></div>
+      </div>
+      <!-- LESSONS -->
+      <div class="admin-pane" id="ap-lessons">
+        <div class="pg-head"><div><div class="pg-title">Lessons</div><div class="pg-sub">Select a course to manage its lessons</div></div></div>
+        <div style="max-width:320px;margin-bottom:1.125rem">
+          <div class="form-label">Select Course</div>
+          <select class="form-select" id="lesson-crs-sel" onchange="loadLessons()">
+            <option value="">— choose a course —</option>
+          </select>
+        </div>
+        <div id="lessons-area"></div>
+      </div>
+      <!-- ANALYSES -->
+      <div class="admin-pane" id="ap-analyses">
+        <div class="pg-head"><div><div class="pg-title">All Analyses</div><div class="pg-sub">All saved pathway analyses</div></div></div>
+        <div class="panel"><div class="pb" style="padding:0;overflow-x:auto">
+          <table class="tbl"><thead><tr><th>User</th><th>Target Role</th><th>Score</th><th>Hours</th><th>Date</th></tr></thead>
+          <tbody id="ana-tbody"></tbody></table></div></div>
+      </div>
+      <!-- CONFIG -->
+      <div class="admin-pane" id="ap-config">
+        <div class="pg-head"><div><div class="pg-title">Site Configuration</div><div class="pg-sub">Customize platform settings</div></div>
+          <button class="btn btn-primary btn-sm" onclick="openAddConfigModal()">+ Add Key</button></div>
+        <div id="config-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ AUTH MODAL ═══ -->
+<div id="auth-modal" style="display:none">
+  <div class="modal-backdrop" onclick="if(event.target===this)closeAuthModal()">
+    <div class="modal" style="max-width:420px">
+      <div class="modal-head">
+        <div style="font-family:var(--mono);font-weight:700;font-size:.9rem">UNIFIED<span style="color:var(--cyan)">CODERS</span></div>
+        <button class="modal-close" onclick="closeAuthModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="auth-tabs">
+          <div class="auth-tab on" id="at-login" onclick="switchAuthTab('login')">Sign In</div>
+          <div class="auth-tab" id="at-reg" onclick="switchAuthTab('register')">Create Account</div>
+        </div>
+        <!-- LOGIN -->
+        <div id="auth-login">
+          <div class="form-group">
+            <div class="form-label">Username or Email</div>
+            <input class="form-input" id="li-login" placeholder="admin or admin@unified.ai" autocomplete="username">
+          </div>
+          <div class="form-group">
+            <div class="form-label">Password</div>
+            <input class="form-input" id="li-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+          </div>
+          <div id="li-err" class="form-err" style="display:none;margin-bottom:.625rem"></div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doLogin()">Sign In →</button>
+          <div style="margin-top:1rem;padding:.75rem;background:var(--s2);border:1px solid rgba(255,255,255,.05);border-radius:var(--r);font-size:.7rem;color:var(--muted);font-family:var(--mono);line-height:2.1">
+            <div><strong style="color:var(--cyan)">Admin:</strong> admin / Admin@123456</div>
+            <div><strong style="color:var(--green)">Learner:</strong> Register with any credentials</div>
+          </div>
+        </div>
+        <!-- REGISTER -->
+        <div id="auth-register" style="display:none">
+          <div class="grid-2">
+            <div class="form-group"><div class="form-label">First Name</div><input class="form-input" id="rg-fn" placeholder="Alok"></div>
+            <div class="form-group"><div class="form-label">Last Name</div><input class="form-input" id="rg-ln" placeholder="Kumar">
+          </div>
+          </div>
+          <div class="form-group"><div class="form-label">Username</div><input class="form-input" id="rg-un" placeholder="alok_kumar" autocomplete="username"></div>
+          <div class="form-group"><div class="form-label">Email</div><input class="form-input" id="rg-em" type="email" placeholder="alok@unified.com"></div>
+          <div class="form-group">
+            <div class="form-label">Password</div>
+            <input class="form-input" id="rg-pw" type="password" placeholder="Min 6 characters" autocomplete="new-password">
+          </div>
+          <div id="rg-err" class="form-err" style="display:none;margin-bottom:.625rem"></div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doRegister()">Create Account →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ GENERAL MODAL ═══ -->
+<div id="gen-modal" style="display:none">
+  <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="gen-modal-title">Modal</div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="gen-modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+
+/* ── COURSE CATALOG ─────────────────────────────── */
+const CATALOG = [
+  {id:"SE-001",t:"Python Programming Fundamentals",dom:"Software Engineering",skill:"Python",onet:"Programming",level:"Beginner",dur:"20h",pre:[],color:"cc-se"},
+  {id:"SE-002",t:"Advanced Python: Async & Design Patterns",dom:"Software Engineering",skill:"Python",onet:"Programming",level:"Advanced",dur:"15h",pre:["SE-001"],color:"cc-se"},
+  {id:"SE-003",t:"JavaScript & TypeScript Essentials",dom:"Software Engineering",skill:"JavaScript",onet:"Programming",level:"Beginner",dur:"25h",pre:[],color:"cc-se"},
+  {id:"SE-004",t:"React.js — Building Modern UIs",dom:"Software Engineering",skill:"React",onet:"Software Development",level:"Intermediate",dur:"18h",pre:["SE-003"],color:"cc-se"},
+  {id:"SE-005",t:"Node.js & Express REST API Development",dom:"Software Engineering",skill:"Node.js",onet:"Software Development",level:"Intermediate",dur:"20h",pre:["SE-003"],color:"cc-se"},
+  {id:"SE-006",t:"System Design for Engineers",dom:"Software Engineering",skill:"System Design",onet:"Systems Analysis",level:"Advanced",dur:"12h",pre:["SE-005"],color:"cc-se"},
+  {id:"SE-007",t:"Git & Version Control Mastery",dom:"Software Engineering",skill:"Git",onet:"Technology Design",level:"Beginner",dur:"6h",pre:[],color:"cc-se"},
+  {id:"SE-008",t:"Docker & Containerization",dom:"Software Engineering",skill:"Docker",onet:"Technology Design",level:"Intermediate",dur:"10h",pre:[],color:"cc-se"},
+  {id:"SE-009",t:"SQL & Relational Database Design",dom:"Software Engineering",skill:"SQL",onet:"Database Administration",level:"Beginner",dur:"14h",pre:[],color:"cc-se"},
+  {id:"SE-010",t:"Kubernetes for Production Deployments",dom:"Software Engineering",skill:"Kubernetes",onet:"Systems Administration",level:"Advanced",dur:"16h",pre:["SE-008"],color:"cc-se"},
+  {id:"DS-001",t:"Statistics & Probability for Data Science",dom:"Data Science",skill:"Statistics",onet:"Mathematics",level:"Beginner",dur:"16h",pre:[],color:"cc-ds"},
+  {id:"DS-002",t:"Data Analysis with Pandas & NumPy",dom:"Data Science",skill:"Data Analysis",onet:"Data Analysis",level:"Beginner",dur:"18h",pre:["SE-001"],color:"cc-ds"},
+  {id:"DS-003",t:"Machine Learning with Scikit-Learn",dom:"Data Science",skill:"Machine Learning",onet:"Data Analysis",level:"Intermediate",dur:"22h",pre:["DS-001","DS-002"],color:"cc-ds"},
+  {id:"DS-004",t:"Deep Learning with PyTorch",dom:"Data Science",skill:"Deep Learning",onet:"Data Analysis",level:"Advanced",dur:"28h",pre:["DS-003"],color:"cc-ds"},
+  {id:"DS-005",t:"MLOps: From Experiment to Production",dom:"Data Science",skill:"MLOps",onet:"Systems Analysis",level:"Advanced",dur:"20h",pre:["DS-003","SE-008"],color:"cc-ds"},
+  {id:"DS-006",t:"Natural Language Processing Fundamentals",dom:"Data Science",skill:"NLP",onet:"Data Analysis",level:"Intermediate",dur:"20h",pre:["DS-003"],color:"cc-ds"},
+  {id:"PM-001",t:"Product Management Foundations",dom:"Product Management",skill:"Product Strategy",onet:"Management",level:"Beginner",dur:"12h",pre:[],color:"cc-pm"},
+  {id:"PM-002",t:"Agile & Scrum for Product Teams",dom:"Product Management",skill:"Agile",onet:"Coordination",level:"Beginner",dur:"8h",pre:[],color:"cc-pm"},
+  {id:"PM-003",t:"Product Analytics & Metrics",dom:"Product Management",skill:"Analytics",onet:"Data Analysis",level:"Intermediate",dur:"14h",pre:["PM-001"],color:"cc-pm"},
+  {id:"PM-004",t:"Go-To-Market Strategy",dom:"Product Management",skill:"GTM",onet:"Sales & Marketing",level:"Intermediate",dur:"10h",pre:["PM-001"],color:"cc-pm"},
+  {id:"DES-001",t:"UX Design Fundamentals",dom:"Design",skill:"UX Design",onet:"Design",level:"Beginner",dur:"16h",pre:[],color:"cc-des"},
+  {id:"DES-002",t:"Figma Mastery: Design to Prototype",dom:"Design",skill:"Figma",onet:"Design",level:"Intermediate",dur:"12h",pre:["DES-001"],color:"cc-des"},
+  {id:"OPS-001",t:"Warehouse Operations & Safety",dom:"Operations",skill:"Warehouse Management",onet:"Operations Management",level:"Beginner",dur:"8h",pre:[],color:"cc-ops"},
+  {id:"OPS-002",t:"Supply Chain Management Essentials",dom:"Operations",skill:"Supply Chain",onet:"Operations Management",level:"Intermediate",dur:"14h",pre:["OPS-001"],color:"cc-ops"},
+  {id:"OPS-003",t:"Lean Six Sigma — Yellow Belt",dom:"Operations",skill:"Process Improvement",onet:"Operations Analysis",level:"Intermediate",dur:"16h",pre:[],color:"cc-ops"},
+  {id:"LS-001",t:"Business Communication & Writing",dom:"Leadership",skill:"Communication",onet:"Speaking",level:"Beginner",dur:"6h",pre:[],color:"cc-ls"},
+  {id:"LS-002",t:"Team Leadership & People Management",dom:"Leadership",skill:"Leadership",onet:"Management of Personnel",level:"Intermediate",dur:"10h",pre:[],color:"cc-ls"},
+  {id:"LS-003",t:"Data-Driven Decision Making",dom:"Leadership",skill:"Decision Making",onet:"Judgment",level:"Intermediate",dur:"8h",pre:[],color:"cc-ls"},
+  {id:"CYB-001",t:"Cybersecurity Fundamentals",dom:"Cybersecurity",skill:"Security Basics",onet:"Technology Design",level:"Beginner",dur:"10h",pre:[],color:"cc-cyb"},
+  {id:"CYB-002",t:"Ethical Hacking & Penetration Testing",dom:"Cybersecurity",skill:"Penetration Testing",onet:"Technology Design",level:"Advanced",dur:"24h",pre:["CYB-001"],color:"cc-cyb"},
+  {id:"FIN-001",t:"Financial Accounting Essentials",dom:"Finance",skill:"Accounting",onet:"Economics and Accounting",level:"Beginner",dur:"12h",pre:[],color:"cc-fin"},
+  {id:"FIN-002",t:"Financial Modeling & Valuation",dom:"Finance",skill:"Financial Modeling",onet:"Economics and Accounting",level:"Advanced",dur:"20h",pre:["FIN-001"],color:"cc-fin"},
+];
+const DOMAINS = [...new Set(CATALOG.map(c=>c.dom))];
+
+/* DEMO DATA  */
+const DEMO = {
+  resume:`Alok Kumar | alok.kumar@email.com
+Intermediate ML Engineer — 4 years at TechFlow
+• Python (Advanced), PyTorch — trained & deployed Transformer models
+• MLOps: Implemented MLflow tracking, Dockerized inference APIs
+• Kubernetes: Managed production clusters for model serving
+• SQL (PostgreSQL) — optimized complex queries, ETL pipelines
+• System Design: Architected scalable inference services
+B.E Mechanical Engineering — Sant Longowal Institute of Engineering and Technology
+AWS Certified Machine Learning Specialty`,
+  jd:`Senior ML Engineer — TechStartup AI
+Required:
+• Expert Python & PyTorch (deep learning)
+• MLOps: Docker, Kubernetes, MLflow
+• Machine Learning — advanced
+• System Design for distributed ML systems
+• SQL, data pipelines
+Nice to have: NLP/LLMs, Leadership`
+};
+
+/* Hardcoded demo result — works 100% without an API key */
+const DEMO_RESULT = {
+  candidateProfile:{
+    name:"Alok Kumar",
+    summary:"Strong Intermediate ML Engineer with 4 years experience. Excellent match for core technical requirements (Python, PyTorch, MLOps). Demonstrates production-ready skills in Docker/Kubernetes, making him a top-tier candidate despite being mid-level in years.",
+    currentSkills:[
+      {skill:"Python",onetTerm:"Programming",level:"Advanced",yearsExperience:4,evidence:"Production APIs, Expert usage"},
+      {skill:"PyTorch",onetTerm:"Programming",level:"Advanced",yearsExperience:3,evidence:"Transformer models, training"},
+      {skill:"MLOps",onetTerm:"Systems Analysis",level:"Intermediate",yearsExperience:2,evidence:"MLflow, Dockerized APIs"},
+      {skill:"Kubernetes",onetTerm:"Systems Administration",level:"Intermediate",yearsExperience:2,evidence:"Cluster management"},
+      {skill:"SQL",onetTerm:"Database Administration",level:"Advanced",yearsExperience:4,evidence:"Optimization, ETL"}
+    ],
+    experienceYears:4,
+    currentDomain:"Data Science"
+  },
+  jobRequirements:{
+    title:"Senior ML Engineer",
+    domain:"Data Science",
+    requiredSkills:[
+      {skill:"Python",onetTerm:"Programming",requiredLevel:"Advanced",importance:"Critical"},
+      {skill:"Deep Learning",onetTerm:"Data Analysis",requiredLevel:"Advanced",importance:"Critical"},
+      {skill:"MLOps",onetTerm:"Systems Analysis",requiredLevel:"Advanced",importance:"Critical"},
+      {skill:"Docker",onetTerm:"Technology Design",requiredLevel:"Intermediate",importance:"Critical"},
+      {skill:"Kubernetes",onetTerm:"Systems Administration",requiredLevel:"Advanced",importance:"Critical"},
+      {skill:"Machine Learning",onetTerm:"Data Analysis",requiredLevel:"Advanced",importance:"Critical"},
+      {skill:"System Design",onetTerm:"Systems Analysis",requiredLevel:"Advanced",importance:"Important"},
+      {skill:"SQL",onetTerm:"Database Administration",requiredLevel:"Intermediate",importance:"Important"},
+      {skill:"NLP",onetTerm:"Data Analysis",requiredLevel:"Intermediate",importance:"Nice-to-have"}
+    ],
+    summary:"Senior ML Engineer role requiring expert-level deep learning, MLOps stack mastery (Docker/K8s/MLflow), and system design skills for distributed ML systems."
+  },
+  skillGapAnalysis:{
+    proficiencyScore:92,
+    gaps:[
+      {skill:"System Design",currentLevel:"Intermediate",requiredLevel:"Advanced",gapSeverity:"Moderate",reasoning:"Has architecture experience but Senior role requires distributed system mastery"},
+      {skill:"Leadership",currentLevel:"None",requiredLevel:"Intermediate",gapSeverity:"Minor",reasoning:"Nice-to-have for Senior role, not explicitly demonstrated"},
+      {skill:"NLP",currentLevel:"Intermediate",requiredLevel:"Advanced",gapSeverity:"Minor",reasoning:"Good foundation, but role benefits from expert LLM depth"}
+    ],
+    strengths:["Full MLOps Stack (Docker/K8s)","Deep Learning (PyTorch)","Python Expertise","SQL Optimization"],
+    totalTrainingHours:42,
+    radarData:[
+      {axis:"Python",candidate:95,required:100},
+      {axis:"ML/DL",candidate:92,required:100},
+      {axis:"MLOps",candidate:88,required:100},
+      {axis:"Docker/K8s",candidate:85,required:100},
+      {axis:"SQL",candidate:95,required:75},
+      {axis:"Sys Design",candidate:70,required:85},
+      {axis:"Leadership",candidate:30,required:60}
+    ]
+  },
+  learningPathway:{
+    phases:[
+      {
+        phaseNumber:1,
+        phaseName:"Senior Engineering Mastery",
+        objective:"Close the final gaps in System Design and Leadership to fully qualify for Senior level",
+        estimatedDuration:"4–6 weeks",
+        courses:[
+          {courseId:"SE-006",title:"System Design for Engineers",priority:"Recommended",rationale:"Bridge from Intermediate to Senior architecture skills",estimatedCompletionWeeks:3},
+          {courseId:"LS-002",title:"Team Leadership & People Management",priority:"Optional",rationale:"Prepare for mentorship responsibilities",estimatedCompletionWeeks:2}
+        ]
+      },
+      {
+        phaseNumber:2,
+        phaseName:"Specialization",
+        objective:"Enhance NLP capabilities for bonus qualification",
+        estimatedDuration:"3–4 weeks",
+        courses:[
+          {courseId:"DS-006",title:"Natural Language Processing Fundamentals",priority:"Optional",rationale:"Deepen LLM/NLP knowledge",estimatedCompletionWeeks:3}
+        ]
+      }
+    ],
+    skippedCourses:[
+      {courseId:"SE-001",title:"Python Programming Fundamentals",skipReason:"Expert proficiency demonstrated"},
+      {courseId:"DS-004",title:"Deep Learning with PyTorch",skipReason:"Already deploying Transformer models"},
+      {courseId:"SE-008",title:"Docker & Containerization",skipReason:"Production Docker experience proven"},
+      {courseId:"SE-010",title:"Kubernetes for Production",skipReason:"Cluster management experience proven"},
+      {courseId:"DS-005",title:"MLOps: From Experiment to Production",skipReason:"MLflow & production API experience"}
+    ],
+    totalDuration:"8–10 weeks",
+    expectedOutcome:"Alok is already a very strong match (92%). This short pathway polishes System Design and Leadership to ensure he thrives in the Senior role immediately."
+  },
+  reasoningTrace:{
+    onetNormalizationSummary:"Mapped skills: Python→Programming, PyTorch→Programming, Kubernetes→Systems Admin. Profile is highly consistent with O*NET 'Computer Systems Engineers/Architects' (15-1299).",
+    graphTraversalSummary:"Prerequisites checked. Advanced Python and Deep Learning courses skipped due to high proficiency evidence. System Design (SE-006) added as the primary upskilling target.",
+    gapIdentificationLogic:"Candidate meets Critical technical requirements (Python, DL, MLOps). Main gaps are soft/seniority based (Leadership) and advanced System Design. Score set to 92% reflecting 'Ready to Hire' status.",
+    pathwayDesignLogic:"Focused only on the delta between Intermediate and Senior: Architecture and Leadership. Technical stack is already solid.",
+    groundingConfirmation:"Recommended SE-006 and LS-002. Both exist in catalog. No hallucinations.",
+    confidenceScore:98,
+    assumptions:["'Architected scalable inference services' implies strong Intermediate System Design","4 years experience allows for fast-track to Senior role"]
+  },
+  metrics:{
+    redundancyReduced:85,
+    timeToProductivity:"Immediate / 2 weeks",
+    coursesSkipped:5,
+    coursesAssigned:3
+  }
+};
+
+/*  localStorage DB 
+   All data lives here. Key schema:
+   pf:users          → [{id,username,email,passwordHash,firstName,lastName,role,isActive,createdAt}]
+   pf:session        → {userId, username, role, ...}
+   pf:analyses       → [{id,userId,jobTitle,resumeSnippet,proficiencyScore,totalTrainingHours,redundancyReduced,fullResult,createdAt}]
+   pf:progress       → [{userId,courseId,status,progressPct,currentLesson,score,startedAt,completedAt}]
+   pf:courses        → overrides for seeded courses (admins can add/edit)
+   pf:lessons        → [{id,courseId,title,type,duration,content,order,isActive}]
+   pf:config         → [{key,value,type}]
+*/
+const LS = {
+  get: k => { try { return JSON.parse(localStorage.getItem('pf:'+k)||'null'); } catch { return null; } },
+  set: (k,v) => localStorage.setItem('pf:'+k, JSON.stringify(v)),
+  all: k => LS.get(k) || [],
+};
+
+/*  SEED on first load */
+function seed() {
+  if (LS.get('seeded')) return;
+
+  // Admin user (password: Admin@123456)
+  const users = [{
+    id:'usr-admin', username:'admin', email:'admin@unified.ai',
+    passwordHash: btoa('Admin@123456'), // simple base64 for local — no real security needed
+    firstName:'Unified', lastName:'Admin', role:'admin', isActive:true,
+    createdAt: new Date().toISOString()
+  }];
+  LS.set('users', users);
+
+  // Seed lessons (3 per course)
+  const lessons = [];
+  CATALOG.forEach(c => {
+    lessons.push({id:`${c.id}-L1`,courseId:c.id,title:`Introduction to ${c.t.split(' ').slice(0,3).join(' ')}`,type:'video',duration:30,content:'Welcome lesson covering fundamentals.',order:1,isActive:true});
+    lessons.push({id:`${c.id}-L2`,courseId:c.id,title:'Core Concepts & Practice',type:'interactive',duration:45,content:'Deep dive with practical exercises.',order:2,isActive:true});
+    lessons.push({id:`${c.id}-L3`,courseId:c.id,title:'Assessment & Project',type:'assessment',duration:60,content:'Final assessment and capstone.',order:3,isActive:true});
+  });
+  LS.set('lessons', lessons);
+
+  // Default config
+  LS.set('config', [
+    {key:'site_name',        value:'Unified Coders',                          type:'string',  desc:'Brand name shown in the nav bar and page title'},
+    {key:'site_tagline',     value:'AI-Adaptive Onboarding Engine',      type:'string',  desc:'Subtitle shown on the landing hero and browser tab'},
+    {key:'primary_color',    value:'#00f5d4',                            type:'color',   desc:'Primary accent color — affects buttons, highlights, links'},
+    {key:'accent_color',     value:'#8b5cf6',                            type:'color',   desc:'Secondary accent color — affects violet highlights'},
+    {key:'allow_registration',value:'true',                              type:'boolean', desc:'Set to false to disable new user sign-ups'},
+    {key:'welcome_message',  value:'Welcome to Unified Coders!', type:'string',  desc:'Message shown on the home dashboard after login'},
+    {key:'footer_text',      value:'Unified Coders · ARTPARK CodeForge 2025', type:'string',  desc:'Text displayed in the site footer at the bottom of every page'},
+    {key:'hero_tagline',     value:'AI-Adaptive Onboarding Engine',      type:'string',  desc:'Chip label shown above the hero headline on the landing page'},
+    {key:'hero_description', value:'Paste a resume + job description. Our graph-based AI extracts skills via O*NET taxonomy, detects gaps, and builds a personalized pathway — all saved locally, zero server needed.', type:'string', desc:'Main description paragraph on the landing page'},
+    {key:'maintenance_mode', value:'false',                              type:'boolean', desc:'Set to true to show a maintenance banner to all users'},
+    {key:'max_analyses',     value:'50',                                 type:'number',  desc:'Maximum analyses stored per user in localStorage'},
+    {key:'version',          value:'3.0',                                type:'string',  desc:'Version label shown in the footer'},
+  ]);
+
+  // Seed courses list (mirrors CATALOG for admin editing)
+  LS.set('courses', CATALOG.map(c=>({...c, description:`Learn ${c.skill} — ${c.dom}.`, isActive:true, createdAt:new Date().toISOString()})));
+
+  LS.set('seeded', true);
+  console.log('✅ Unified Coders seeded');
+}
+
+/* AUTH HELPERS */
+function hashPw(pw) { return btoa(pw); }
+function checkPw(pw, hash) { return btoa(pw) === hash; }
+
+function getUsers() { return LS.all('users'); }
+function saveUsers(u) { LS.set('users', u); }
+function findUser(login) { return getUsers().find(u => (u.username===login||u.email===login) && u.isActive); }
+function findUserById(id) { return getUsers().find(u => u.id===id); }
+
+/* ── STATE ───────────────────────────────────── */
+const STATE = {
+  get user() { return LS.get('session'); },
+  set user(v) { if(v) LS.set('session',v); else localStorage.removeItem('pf:session'); },
+  mode: 'standard',
+  domainFilter: null,
+  catFilter: 'All',
+};
+
+/* ── ID GENERATOR ───────────────────────────── */
+const uid = () => Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+
+/* ══════════════════════════════════════════════
+   NOTIFICATIONS
+══════════════════════════════════════════════ */
+const ICONS = {ok:'✓',err:'⚠',info:'ℹ',warn:'⚡'};
+const TITLES = {ok:'Success',err:'Error',info:'Info',warn:'Warning'};
+
+function toast(msg, type='info', duration=4000, title=null) {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `
+    <div class="toast-icon">${ICONS[type]||'ℹ'}</div>
+    <div class="toast-body">
+      <div class="toast-title">${title||TITLES[type]}</div>
+      <div class="toast-msg">${msg}</div>
+    </div>
+    <div class="toast-close" onclick="this.closest('.toast').remove()">✕</div>
+    <div class="toast-bar" style="animation-duration:${duration}ms" onanimationend="this.closest('.toast').remove()"></div>`;
+  const c = document.getElementById('toast-container');
+  c.appendChild(t);
+  const ts = c.querySelectorAll('.toast');
+  if (ts.length > 5) ts[0].remove();
+}
+const notify = {
+  ok:   (msg,title)=>toast(msg,'ok',4000,title),
+  err:  (msg,title)=>toast(msg,'err',5500,title),
+  info: (msg,title)=>toast(msg,'info',3500,title),
+  warn: (msg,title)=>toast(msg,'warn',4500,title),
+  login:    u => toast(`Welcome back, <strong>${u.username}</strong>!`,'ok',4000,'Signed In'),
+  register: u => toast(`Account created for <strong>${u.username}</strong>. You're all set!`,'ok',4500,'Welcome to Unified Coders'),
+  logout:   () => toast('You have been signed out successfully.','info',3000,'Signed Out'),
+  saved:    () => toast('Analysis saved to <strong>LocalStorage</strong>. Access it in History.','ok',4000,'Saved Locally'),
+  deleted:  item => toast(`<strong>${item}</strong> deleted successfully.`,'ok',3000,'Deleted'),
+  uploaded: name => toast(`<strong>${name}</strong> loaded and ready.`,'info',2500,'File Loaded'),
+  progress: pct  => toast(`Progress updated to <strong>${pct}%</strong>.`,'info',2500,'Progress Saved'),
+  complete: title=> toast(`🎉 <strong>${title}</strong> completed! Great work!`,'ok',5000,'Course Complete'),
+};
+
+/* 
+   NAV
+ */
+function buildNav() {
+  const links = $el('nav-links'), right = $el('nav-right');
+  const badge = $el('storage-badge');
+  const u = STATE.user;
+  if (!u) {
+    links.innerHTML = `<div class="nl" onclick="goPage('landing')">Home</div>
+      <div class="nl" onclick="goPage('catalog')">Catalog</div>`;
+    right.innerHTML = `<button class="btn btn-primary btn-sm" onclick="openAuth('login')">Sign In</button>`;
+    right.appendChild(badge);
+    return;
+  }
+  const isAdmin = u.role==='admin';
+  links.innerHTML = `
+    <div class="nl" data-p="home" onclick="goPage('home')">Dashboard</div>
+    <div class="nl" data-p="app" onclick="goPage('app')">Analyze</div>
+    <div class="nl" data-p="history" onclick="goPage('history')">History</div>
+    <div class="nl" data-p="progress" onclick="goPage('progress')">Progress</div>
+    <div class="nl" data-p="catalog" onclick="goPage('catalog')">Catalog</div>
+    ${isAdmin?'<div class="nl" data-p="admin" onclick="goPage(\'admin\')">⚙️ Admin</div>':''}`;
+  const ini = ((u.firstName?.[0]||'')+(u.lastName?.[0]||'')).toUpperCase()||(u.username?.[0]||'?').toUpperCase();
+  right.innerHTML = '';
+  right.appendChild(badge);
+  const btn = document.createElement('div');
+  btn.className = 'nav-user-btn';
+  btn.innerHTML = `<div class="nav-avatar">${ini}</div>${u.username} ▾`;
+  btn.onclick = showUserMenu;
+  right.appendChild(btn);
+}
+
+function highlightNav(p) { document.querySelectorAll('.nl[data-p]').forEach(n=>n.classList.toggle('on',n.dataset.p===p)); }
+
+function showUserMenu() {
+  const items = [
+    {l:'👤 My Profile', fn:openProfileModal},
+    {l:'🔑 Change Password', fn:openPasswordModal},
+    {l:'🤖 Update API Key', fn:openApiKeyModal},
+    {l:'📜 My History', fn:()=>goPage('history')},
+    {l:'📈 Progress', fn:()=>goPage('progress')},
+    {sep:true},
+    {l:'🗑 Clear My Data', fn:confirmClearData},
+    {sep:true},
+    {l:'🚪 Sign Out', fn:logout},
+  ];
+  const existing = $el('user-menu'); if(existing) existing.remove();
+  const d = document.createElement('div');
+  d.id='user-menu';
+  d.style.cssText='position:fixed;top:56px;right:10px;background:var(--s1);border:1px solid rgba(255,255,255,.09);border-radius:var(--rl);padding:.35rem;z-index:500;min-width:185px;box-shadow:0 14px 48px rgba(0,0,0,.7);animation:scaleIn .18s ease';
+  d.innerHTML = items.map(i=>i.sep
+    ? `<div style="height:1px;background:rgba(255,255,255,.05);margin:.3rem 0"></div>`
+    : `<div onclick="document.getElementById('user-menu').remove();(${i.fn})()" style="padding:.5rem .8rem;border-radius:6px;font-size:.76rem;cursor:pointer;color:var(--muted);transition:all .14s" onmouseover="this.style.background='var(--s2)';this.style.color='var(--text)'" onmouseout="this.style.background='';this.style.color='var(--muted)'">${i.l}</div>`
+  ).join('');
+  document.body.appendChild(d);
+  setTimeout(()=>document.addEventListener('click',function rm(e){if(!d.contains(e.target)){d.remove();document.removeEventListener('click',rm);}},{once:false}),30);
+}
+
+function confirmClearData() {
+  if(!confirm('Delete ALL your analyses and progress? Your account stays.')) return;
+  const uid = STATE.user.id;
+  LS.set('analyses', LS.all('analyses').filter(a=>a.userId!==uid));
+  LS.set('progress', LS.all('progress').filter(p=>p.userId!==uid));
+  notify.ok('All your analyses and progress have been cleared.','Data Cleared');
+}
+
+/* 
+   PAGE ROUTING
+ */
+function goPage(id) {
+  const protected_ = ['home','app','history','progress','admin'];
+  if (protected_.includes(id) && !STATE.user) { openAuth('login'); notify.warn('Please sign in to access this page','Sign In Required'); return; }
+  if (id==='admin' && STATE.user?.role!=='admin') { notify.err('Admin access required','Access Denied'); return; }
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  const pg = $el('pg-'+id);
+  if (!pg) return;
+  pg.classList.add('on');
+  highlightNav(id);
+  if (id==='home') loadHome();
+  if (id==='history') loadHistory();
+  if (id==='progress') loadProgress();
+  if (id==='catalog') renderCatalog();
+  if (id==='admin') initAdmin();
+}
+
+/* 
+   AUTH
+ */
+function openAuth(tab='login') {
+  $el('auth-modal').style.display='flex';
+  switchAuthTab(tab);
+}
+function closeAuthModal() { $el('auth-modal').style.display='none'; }
+
+function switchAuthTab(tab) {
+  $el('auth-login').style.display = tab==='login'?'block':'none';
+  $el('auth-register').style.display = tab==='register'?'block':'none';
+  $el('at-login').classList.toggle('on',tab==='login');
+  $el('at-reg').classList.toggle('on',tab==='register');
+}
+
+function doLogin() {
+  const login = $v('li-login').trim(), pw = $v('li-pass');
+  const errEl = $el('li-err'); errEl.style.display='none';
+  if (!login||!pw) { errEl.textContent='Fill both fields'; errEl.style.display='block'; notify.warn('Enter your username/email and password','Missing Fields'); return; }
+  const user = findUser(login);
+  if (!user||!checkPw(pw, user.passwordHash)) {
+    errEl.textContent='Invalid credentials'; errEl.style.display='block';
+    notify.err('No account found with those credentials. Check your username and password.','Sign In Failed');
+    return;
+  }
+  STATE.user = {id:user.id,username:user.username,email:user.email,firstName:user.firstName,lastName:user.lastName,role:user.role};
+  closeAuthModal(); buildNav(); notify.login(user); goPage('home');
+}
+
+function doRegister() {
+  const fn=$v('rg-fn').trim(),ln=$v('rg-ln').trim(),un=$v('rg-un').trim(),em=$v('rg-em').trim(),pw=$v('rg-pw');
+  const errEl=$el('rg-err'); errEl.style.display='none';
+  if (!fn||!un||!em||!pw) { errEl.textContent='All fields are required'; errEl.style.display='block'; notify.warn('Please fill in all registration fields','Missing Fields'); return; }
+  if (pw.length < 6) { errEl.textContent='Password must be at least 6 characters'; errEl.style.display='block'; return; }
+
+  // Check if registration is allowed
+  const cfg = LS.all('config').find(c=>c.key==='allow_registration');
+  if (cfg?.value==='false') { notify.err('Registration is currently disabled by the admin.','Registration Disabled'); return; }
+
+  const users = getUsers();
+  if (users.find(u=>u.username===un)) { errEl.textContent='Username already taken'; errEl.style.display='block'; notify.err('That username is already registered.','Username Taken'); return; }
+  if (users.find(u=>u.email===em)) { errEl.textContent='Email already registered'; errEl.style.display='block'; notify.err('That email address is already registered.','Email Taken'); return; }
+
+  const newUser = {id:'usr-'+uid(),username:un,email:em,passwordHash:hashPw(pw),
+    firstName:fn,lastName:ln,role:'learner',isActive:true,createdAt:new Date().toISOString()};
+  saveUsers([...users, newUser]);
+  STATE.user = {id:newUser.id,username:un,email:em,firstName:fn,lastName:ln,role:'learner'};
+  closeAuthModal(); buildNav(); notify.register(newUser); goPage('home');
+}
+
+function logout() {
+  STATE.user = null;
+  buildNav();
+  goPage('landing');
+  notify.logout();
+}
+
+/* ══════════════════════════════════════════════
+   HOME DASHBOARD
+══════════════════════════════════════════════ */
+function loadHome() {
+  const u = STATE.user;
+  const ini = ((u.firstName?.[0]||'')+(u.lastName?.[0]||'')).toUpperCase()||(u.username?.[0]||'?').toUpperCase();
+  const myAnalyses = LS.all('analyses').filter(a=>a.userId===u.id);
+  const myProgress = LS.all('progress').filter(p=>p.userId===u.id);
+  const completed = myProgress.filter(p=>p.status==='completed').length;
+  const inProgress = myProgress.filter(p=>p.status==='in_progress').length;
+
+  const welcomeMsg = cfg('welcome_message', '');
+
+  $el('home-content').innerHTML = `
+    ${welcomeMsg ? `<div style="background:rgba(0,245,212,.05);border:1px solid rgba(0,245,212,.1);border-radius:var(--rl);padding:.875rem 1.125rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:.75rem;animation:up .4s ease">
+      <span style="font-size:1.1rem">👋</span>
+      <div style="font-size:.82rem;color:var(--text)">${welcomeMsg}</div>
+    </div>` : ''}
+    <div style="display:flex;align-items:center;gap:1.125rem;margin-bottom:1.875rem;flex-wrap:wrap;animation:up .4s ease">
+      <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--violet));display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800;color:#000;flex-shrink:0">${ini}</div>
+      <div style="flex:1">
+        <div style="font-size:1.3rem;font-weight:900;letter-spacing:-.03em">Hello, ${u.firstName||u.username}! 👋</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:2px">${u.email} · <span style="font-family:var(--mono);color:${u.role==='admin'?'#c4b5fd':'var(--cyan)'}">${u.role}</span></div>
+      </div>
+      <button class="btn btn-primary" onclick="goPage('app')">⚡ New Analysis →</button>
+    </div>
+
+    <div class="hero-stats" style="margin-bottom:1.625rem">
+      <div class="hs"><span class="hs-n" style="color:var(--cyan)">${myAnalyses.length}</span><span class="hs-l">Analyses</span></div>
+      <div class="hs"><span class="hs-n" style="color:var(--green)">${completed}</span><span class="hs-l">Completed</span></div>
+      <div class="hs"><span class="hs-n" style="color:var(--amber)">${inProgress}</span><span class="hs-l">In Progress</span></div>
+      <div class="hs"><span class="hs-n" style="color:var(--violet)">${CATALOG.length}</span><span class="hs-l">Catalog</span></div>
+    </div>
+
+    <div class="grid-2" style="animation:up .4s .07s ease both">
+      <div class="panel">
+        <div class="ph"><div class="pi">🚀</div><div class="pt">Quick Actions</div></div>
+        <div class="pb" style="display:flex;flex-direction:column;gap:.45rem">
+          <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="goPage('app')">⚡ Run New Analysis</button>
+          <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center" onclick="goPage('history')">📜 View My Analyses</button>
+          <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center" onclick="goPage('progress')">📈 Course Progress</button>
+          <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center" onclick="goPage('catalog')">📚 Browse Catalog</button>
+          ${u.role==='admin'?'<button class="btn btn-outline btn-sm" style="width:100%;justify-content:center" onclick="goPage(\'admin\')">⚙️ Admin Panel</button>':''}
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="pi">💾</div><div class="pt">Storage Info</div></div>
+        <div class="pb" style="font-size:.76rem;color:var(--muted);display:flex;flex-direction:column;gap:.55rem;line-height:1.75">
+          <div>💾 <strong style="color:var(--text)">100% LocalStorage</strong> — All data lives in your browser. No server, no database, no signup required for demo.</div>
+          <div>🧠 <strong style="color:var(--text)">O*NET Normalized</strong> — AI skills mapped to occupational taxonomy, zero hallucinations.</div>
+          <div>⚡ <strong style="color:var(--text)">Claude Sonnet 4</strong> — AI engine called directly from your browser. Needs an Anthropic API key.</div>
+          <div>🔐 <strong style="color:var(--text)">Local Auth</strong> — Passwords stored as base64 in localStorage. For demo only.</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* 
+   SIDEBAR INIT
+ */
+function initSidebar() {
+  const dc=$el('dchips');
+  if(dc) dc.innerHTML = DOMAINS.map(d=>`<div class="dchip" onclick="toggleDomain(this,'${d}')">${d}</div>`).join('');
+  const belt=$el('belt');
+  if(belt){
+    const items = [...CATALOG,...CATALOG].map(c=>`<div class="belt-item"><span class="belt-id">${c.id}</span>${c.t.split(' ').slice(0,4).join(' ')}</div>`).join('');
+    belt.innerHTML=items;
+  }
+}
+
+function setMode(el,m) {
+  STATE.mode=m;
+  document.querySelectorAll('.mode-opt').forEach(o=>o.classList.remove('on'));
+  el.classList.add('on');
+  const cmp=$el('sc-cmp');
+  if(cmp) cmp.style.display = m==='compare'?'block':'none';
+  const labels={
+    standard:'Standard Analysis — full depth pathway with all sections',
+    compare:'Compare Mode — analyse two candidates against the same role',
+    quick:'Quick Scan — faster output, key gaps and top courses only',
+    batch:'Batch Mode — multiple profiles processed together'
+  };
+  notify.info(labels[m]||m,'Mode Changed');
+}
+
+function toggleDomain(el,d) {
+  el.classList.toggle('on');
+  STATE.domainFilter = el.classList.contains('on')?d:null;
+  if (el.classList.contains('on')) {
+    document.querySelectorAll('.dchip').forEach(c=>{if(c!==el)c.classList.remove('on');});
+    notify.info(`Focusing on <strong>${d}</strong> domain`,'Domain Filter On');
+  } else {
+    notify.info('Showing all domains','Filter Cleared');
+  }
+}
+
+function loadFile(inp,tid,fid) {
+  const f=inp.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    $el(tid).value=e.target.result;
+    const counter = tid==='ta-resume'?'ctr-res':'ctr-jd';
+    updateCounter(tid,counter);
+    if(fid){ $el(fid).textContent='✓ '+f.name; $el(fid).className='fdrop-name'; }
+    notify.uploaded(f.name);
+  };
+  r.onerror=()=>notify.err('Could not read this file','File Error');
+  r.readAsText(f);
+}
+
+function updateCounter(tid, cid) {
+  const el=$el(cid); if(!el)return;
+  const len=($el(tid)?.value||'').length;
+  el.textContent=len>0?len.toLocaleString()+' chars':'0 chars';
+  el.style.color=len>50?'var(--cyan)':'var(--dim)';
+}
+
+function loadDemo() {
+  $el('ta-resume').value=DEMO.resume;
+  $el('ta-jd').value=DEMO.jd;
+  updateCounter('ta-resume','ctr-res');
+  updateCounter('ta-jd','ctr-jd');
+  notify.info('Demo data loaded! Click <strong>Generate Pathway</strong> to run with AI, or use <strong>Demo Results</strong> to see example output instantly.','Demo Loaded');
+}
+
+function runDemoAnalysis() {
+  if (!STATE.user) { openAuth('login'); notify.warn('Sign in first to view demo analysis','Sign In Required'); return; }
+  /* Load demo inputs too */
+  $el('ta-resume').value = DEMO.resume;
+  $el('ta-jd').value = DEMO.jd;
+  updateCounter('ta-resume','ctr-res');
+  updateCounter('ta-jd','ctr-jd');
+  /* Render the hardcoded demo result — no API needed */
+  saveAnalysis(DEMO.resume, DEMO_RESULT);
+  renderResults(DEMO_RESULT);
+  notify.ok('Demo analysis rendered! This is a pre-built example — no API key needed.','Demo Results Loaded');
+}
+
+function clearAll() {
+  $el('ta-resume').value='';$el('ta-jd').value='';
+  updateCounter('ta-resume','ctr-res');
+  updateCounter('ta-jd','ctr-jd');
+  $el('main').innerHTML=`<div class="welcome"><div class="wlc-icon">🧬</div><div class="wlc-title">Unified Coders Engine Ready</div><div class="wlc-sub">Paste a resume and job description to begin your analysis.</div><button class="btn btn-primary" onclick="loadDemo()">🎯 Load Demo</button></div>`;
+  notify.info('Cleared. Ready for a new analysis.','Cleared');
+}
+
+/* 
+   ANALYSIS
+ */
+const LOAD_STEPS = [
+  'Sending to Claude AI (Haiku model)…',
+  'Parsing resume with O*NET normalization…',
+  'Extracting job requirements…',
+  'Identifying skill gaps…',
+  'Running graph-based traversal…',
+  'Grounding to course catalog…',
+  'Building learning pathway…',
+  'Saving results to LocalStorage…',
+];
+
+async function runAnalysis() {
+  if (!STATE.user) { openAuth('login'); notify.warn('Sign in to generate and save pathways','Sign In Required'); return; }
+  const resume=$el('ta-resume').value.trim(), jd=$el('ta-jd').value.trim();
+  const errEl=$el('err-msg'); errEl.style.display='none';
+  if (!resume) { errEl.textContent='⚠ Enter your resume text'; errEl.style.display='block'; notify.warn('Please paste your resume text first','Resume Required'); return; }
+  if (!jd) { errEl.textContent='⚠ Enter the job description'; errEl.style.display='block'; notify.warn('Please paste the job description first','JD Required'); return; }
+  $el('ana-btn').disabled=true;
+
+  const mc=$el('main');
+  mc.innerHTML=`<div class="load-panel"><div class="cyber-ring"></div><div class="load-title">Analyzing…</div>
+    <ul class="load-steps">${LOAD_STEPS.map(s=>`<li class="lsi"><div class="lsi-dot"></div>${s}</li>`).join('')}</ul></div>`;
+  let si=0; const sels=mc.querySelectorAll('.lsi');
+  const timer=setInterval(()=>{if(si>0)sels[si-1].className='lsi done';if(si<sels.length){sels[si].className='lsi act';si++;}},1000);
+
+  try {
+    notify.info('Calling  AI — this takes 10–20 seconds…','Analysis Started');
+    const aiResult=await callClaude(resume,jd);
+    clearInterval(timer);
+    saveAnalysis(resume, aiResult);
+    notify.saved();
+    const score=aiResult.skillGapAnalysis?.proficiencyScore||0;
+    notify.ok(`Score: <strong>${score}%</strong> · ${aiResult.metrics?.coursesAssigned||0} courses assigned, ${aiResult.metrics?.coursesSkipped||0} skipped`,'Analysis Complete');
+    renderResults(aiResult);
+  } catch(e) {
+    clearInterval(timer);
+    const isKeyErr = e.message.toLowerCase().includes('api key') || e.message.toLowerCase().includes('invalid key') || e.message.toLowerCase().includes('cleared');
+    mc.innerHTML=`<div class="welcome">
+      <div style="font-size:2.75rem;margin-bottom:.5rem">${isKeyErr?'🔑':'⚠️'}</div>
+      <div class="wlc-title" style="color:var(--red);margin-bottom:.5rem">Analysis Failed</div>
+      <div class="wlc-sub" style="margin-bottom:1rem">${e.message}</div>
+      <div style="display:flex;gap:.625rem;flex-wrap:wrap;justify-content:center;margin-bottom:1.25rem">
+        ${isKeyErr?'<button class="btn btn-primary" onclick="clearAll();setTimeout(openApiKeyModal,100)">🔑 Set API Key</button>':''}
+        <button class="btn btn-outline" onclick="clearAll()">← Try Again</button>
+      </div>
+      <div style="padding:.875rem 1rem;background:rgba(244,63,94,.05);border:1px solid rgba(244,63,94,.12);border-radius:10px;max-width:420px;font-size:.72rem;color:var(--muted);line-height:1.9;text-align:left">
+        <strong style="color:var(--text);display:block;margin-bottom:.25rem">Common causes:</strong>
+        🔑 Invalid/missing API key → User menu → Update API Key<br>
+        📶 No internet → Check your connection<br>
+        ⏱ Rate limited → Wait 30 seconds, try again<br>
+        📄 Text too long → Shorten resume or JD to under 1500 chars
+      </div>
+    </div>`;
+    notify.err(e.message,'Analysis Failed');
+  } finally { $el('ana-btn').disabled=false; }
+}
+
+function saveAnalysis(resumeText, aiResult) {
+  const analyses = LS.all('analyses');
+  analyses.unshift({
+    id: 'ana-'+uid(),
+    userId: STATE.user.id,
+    jobTitle: aiResult.jobRequirements?.title||'Target Role',
+    resumeSnippet: resumeText.slice(0,120),
+    proficiencyScore: aiResult.skillGapAnalysis?.proficiencyScore||0,
+    totalTrainingHours: aiResult.skillGapAnalysis?.totalTrainingHours||0,
+    redundancyReduced: aiResult.metrics?.redundancyReduced||0,
+    fullResult: JSON.stringify(aiResult),
+    createdAt: new Date().toISOString(),
+  });
+  LS.set('analyses', analyses.slice(0,50)); // keep last 50
+}
+
+/*  API
+ */
+async function callClaude(resume, jd) {
+  // Get or collect API key via proper modal (not prompt())
+  let apiKey = LS.get('apiKey');
+  if (!apiKey || apiKey === 'null') {
+    apiKey = await collectApiKey();
+    if (!apiKey) throw new Error('API key is required. Get yours free at console.anthropic.com');
+  }
+
+  // Trim catalog to reduce prompt size — only send id, skill, level, domain, prereqs
+  const catalogTrimmed = CATALOG.map(c => ({
+    id: c.id,
+    title: c.t,
+    level: c.level,
+    domain: c.dom,
+    prereqs: c.pre
+  }));
+
+  const domainHint = STATE.domainFilter ? `\nPrioritize domain: ${STATE.domainFilter}` : '';
+  const quickMode  = STATE.mode === 'quick';
+
+  const SYSTEM = `You are an expert HR Learning & Development AI trained on O*NET occupational data.
+Analyse resumes against job descriptions. Extract skills with O*NET normalization.
+Recommend ONLY courses from the CATALOG provided — never invent course IDs.
+Return ONLY valid JSON. No markdown. No explanation. No code fences.`;
+
+  const USER = `RESUME:
+${resume.slice(0, 2000)}
+
+JOB DESCRIPTION:
+${jd.slice(0, 1500)}${domainHint}
+
+CATALOG (recommend only from these IDs):
+${JSON.stringify(catalogTrimmed)}
+
+${quickMode ? 'MODE: Quick — keep phases to 1, max 5 courses, shorter summaries.' : ''}
+
+Respond with ONLY this JSON structure (fill all fields, numbers not strings for numeric fields):
+{"candidateProfile":{"name":"string","summary":"string","currentSkills":[{"skill":"string","onetTerm":"string","level":"None|Beginner|Intermediate|Advanced","yearsExperience":0,"evidence":"string"}],"experienceYears":0,"currentDomain":"string"},"jobRequirements":{"title":"string","domain":"string","requiredSkills":[{"skill":"string","onetTerm":"string","requiredLevel":"Beginner|Intermediate|Advanced","importance":"Critical|Important|Nice-to-have"}],"summary":"string"},"skillGapAnalysis":{"proficiencyScore":0,"gaps":[{"skill":"string","currentLevel":"string","requiredLevel":"string","gapSeverity":"Critical|Moderate|Minor","reasoning":"string"}],"strengths":["string"],"totalTrainingHours":0,"radarData":[{"axis":"string","candidate":0,"required":100}]},"learningPathway":{"phases":[{"phaseNumber":1,"phaseName":"string","objective":"string","estimatedDuration":"string","courses":[{"courseId":"string","title":"string","priority":"Must-have|Recommended|Optional","rationale":"string","estimatedCompletionWeeks":1}]}],"skippedCourses":[{"courseId":"string","title":"string","skipReason":"string"}],"totalDuration":"string","expectedOutcome":"string"},"reasoningTrace":{"onetNormalizationSummary":"string","graphTraversalSummary":"string","gapIdentificationLogic":"string","pathwayDesignLogic":"string","groundingConfirmation":"string","confidenceScore":0,"assumptions":["string"]},"metrics":{"redundancyReduced":0,"timeToProductivity":"string","coursesSkipped":0,"coursesAssigned":0}}`;
+
+  let response;
+  try {
+    response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',   // fast + cheap for local use
+        max_tokens: 4000,
+        system: SYSTEM,
+        messages: [{ role: 'user', content: USER }]
+      })
+    });
+  } catch (netErr) {
+    throw new Error('Network error — check your internet connection. ' + netErr.message);
+  }
+
+  if (!response.ok) {
+    let errMsg = 'API error ' + response.status;
+    try {
+      const e = await response.json();
+      errMsg = e.error?.message || errMsg;
+    } catch {}
+    if (response.status === 401) {
+      LS.set('apiKey', null);
+      notify.err('API key rejected. It has been cleared — please enter a valid key.', 'Invalid API Key');
+      throw new Error('Invalid API key — cleared. Click Generate again to re-enter.');
+    }
+    if (response.status === 429) throw new Error('Rate limited — wait a moment and try again.');
+    if (response.status === 529) throw new Error(' API is overloaded — try again in a few seconds.');
+    throw new Error(errMsg);
+  }
+
+  const data = await response.json();
+  const raw = data.content?.[0]?.text || '';
+  if (!raw) throw new Error('Empty response from AI — try again.');
+
+  // Strip any markdown fences Claude might add despite instructions
+  const clean = raw
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  // Find JSON object boundaries in case there's any preamble
+  const jsonStart = clean.indexOf('{');
+  const jsonEnd   = clean.lastIndexOf('}');
+  if (jsonStart === -1 || jsonEnd === -1) {
+    console.error('Raw response:', raw);
+    throw new Error('AI returned non-JSON output. Check console for raw response.');
+  }
+
+  try {
+    return JSON.parse(clean.slice(jsonStart, jsonEnd + 1));
+  } catch (parseErr) {
+    console.error('Parse error:', parseErr, '\nRaw:', clean);
+    throw new Error('Could not parse AI response. Try again — occasionally Claude adds unexpected formatting.');
+  }
+}
+
+/* API Key collection modal */
+function collectApiKey() {
+  return new Promise(resolve => {
+    // Clear any bad stored key first
+    openModal('🔑 Anthropic API Key Required', `
+      <div style="background:rgba(0,245,212,.05);border:1px solid rgba(0,245,212,.15);border-radius:10px;padding:1rem;margin-bottom:1.25rem">
+        <div style="font-size:.8rem;color:var(--text);line-height:1.75">
+          Unified calls AI directly from your browser.<br>
+          Your API key is stored <strong>only in this browser's localStorage</strong> — never sent anywhere else.
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">API Key</div>
+        <input class="form-input" id="api-key-input" type="password"
+          placeholder="sk-ant-api03-…"
+          style="font-family:var(--mono);font-size:.78rem;letter-spacing:.05em">
+        <div class="form-hint">Get your free key at <a href="https://console.anthropic.com" target="_blank" style="color:var(--cyan)">console.anthropic.com</a></div>
+      </div>
+      <div id="api-key-err" class="form-err" style="display:none;margin-bottom:.75rem"></div>
+      <div style="display:flex;gap:.5rem">
+        <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="closeModal();(${resolve})(null)">Cancel</button>
+        <button class="btn btn-primary" style="flex:2;justify-content:center" onclick="
+          const k=document.getElementById('api-key-input').value.trim();
+          const e=document.getElementById('api-key-err');
+          if(!k||!k.startsWith('sk-ant')){e.textContent='Please enter a valid Anthropic API key (starts with sk-ant…)';e.style.display='block';return;}
+          localStorage.setItem('pf:apiKey',JSON.stringify(k));
+          closeModal();
+          (${resolve})(k);
+        ">Save & Continue →</button>
+      </div>
+      <div style="margin-top:1rem;padding:.75rem;background:var(--s2);border-radius:8px;border:1px solid rgba(255,255,255,.06)">
+        <div style="font-size:.68rem;color:var(--muted);line-height:1.8">
+          <div style="font-weight:700;color:var(--text);margin-bottom:.25rem">🔒 Privacy note</div>
+          Your key is stored in <code style="color:var(--cyan)">localStorage</code> under <code style="color:var(--cyan)">pf:apiKey</code>. 
+          It is only sent to <strong>api.anthropic.com</strong> when you click Generate. 
+          Clear it anytime from Admin → Config → delete the key entry.
+        </div>
+      </div>`
+    );
+    // Focus the input after modal opens
+    setTimeout(() => document.getElementById('api-key-input')?.focus(), 100);
+  });
+}
+
+/* 
+   RENDER RESULTS
+ */
+const phaseColors=['var(--cyan)','var(--blue)','var(--violet)','var(--amber)'];
+
+function renderResults(d) {
+  const showRadar=$el('tog-radar').classList.contains('on');
+  const showTrace=$el('tog-trace').classList.contains('on');
+  const showXray=$el('tog-xray').classList.contains('on');
+  const showSkips=$el('tog-skips').classList.contains('on');
+  const score=d.skillGapAnalysis?.proficiencyScore||0;
+  const sc=score>=70?'var(--green)':score>=40?'var(--amber)':'var(--red)';
+  const C=2*Math.PI*51; const off=C-(score/100)*C;
+  let html='';
+
+  // Profile + score
+  html+=`<div class="panel" style="animation-delay:0s">
+    <div class="ph"><div class="pi">👤</div><div class="pt">${d.candidateProfile?.name||'Candidate'}</div>
+      <div class="pb-tag" style="background:var(--cyana);color:var(--cyan);border:1px solid rgba(0,245,212,.18)">${d.jobRequirements?.title||'Target Role'}</div></div>
+    <div class="pb"><div class="score-row">
+      <div class="ring-wrap"><svg viewBox="0 0 118 118" width="108" height="108">
+        <circle class="rb" cx="59" cy="59" r="51"/>
+        <circle class="rf" cx="59" cy="59" r="51" stroke="${sc}" stroke-dasharray="${C}" stroke-dashoffset="${C}" id="ring-fill"/>
+      </svg><div class="rl2"><span class="rn" style="color:${sc}">${score}</span><span class="rs">ready %</span></div></div>
+      <div style="flex:1">
+        <p style="font-size:.8rem;color:var(--muted);line-height:1.75;margin-bottom:.8rem">${d.candidateProfile?.summary||''}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:4px">
+          ${(d.candidateProfile?.currentSkills||[]).map(s=>{const lc=s.level==='Beginner'?'badge-beg':s.level==='Intermediate'?'badge-int':'badge-adv';return `<span class="badge ${lc}" title="${s.onetTerm||s.skill} · ${s.evidence||''}">${s.skill}</span>`;}).join('')}
+        </div>
+      </div>
+    </div></div></div>`;
+  setTimeout(()=>{const r=$el('ring-fill');if(r)r.style.strokeDashoffset=off;},120);
+
+  // Metrics
+  const m=d.metrics||{};
+  html+=`<div class="panel" style="animation-delay:.05s">
+    <div class="ph"><div class="pi">📊</div><div class="pt">Impact Metrics</div>
+      <div class="pb-tag" style="background:rgba(34,197,94,.07);color:var(--green);border:1px solid rgba(34,197,94,.14)">Saved Locally ✓</div></div>
+    <div class="pb">
+      <div class="met-grid">
+        <div class="met-card"><div class="met-val" style="color:var(--green)">${m.redundancyReduced||0}%</div><div class="met-lbl">Training Saved</div></div>
+        <div class="met-card"><div class="met-val" style="color:var(--cyan)">${d.skillGapAnalysis?.totalTrainingHours||0}h</div><div class="met-lbl">Total Hours</div></div>
+        <div class="met-card"><div class="met-val" style="color:var(--amber)">${m.coursesAssigned||0}</div><div class="met-lbl">Assigned</div></div>
+        <div class="met-card"><div class="met-val" style="color:var(--muted)">${m.coursesSkipped||0}</div><div class="met-lbl">Skipped</div></div>
+      </div>
+      <div style="display:flex;gap:1.375rem;font-size:.73rem;flex-wrap:wrap;margin-top:.8rem;padding-top:.8rem;border-top:1px solid rgba(255,255,255,.04)">
+        <span>⏱ Productivity: <strong style="color:var(--green)">${m.timeToProductivity||'N/A'}</strong></span>
+        <span>🤖 Confidence: <strong style="color:var(--cyan)">${d.reasoningTrace?.confidenceScore||0}%</strong></span>
+      </div>
+    </div></div>`;
+
+  // Skill bars
+  html+=`<div class="panel" style="animation-delay:.1s">
+    <div class="ph"><div class="pi">📈</div><div class="pt">Skill Proficiency (O*NET)</div></div>
+    <div class="pb">${(d.candidateProfile?.currentSkills||[]).map(s=>{
+      const pct=s.level==='None'?0:s.level==='Beginner'?28:s.level==='Intermediate'?58:88;
+      const col=s.level==='None'?'var(--red)':s.level==='Beginner'?'var(--cyan)':s.level==='Intermediate'?'var(--amber)':'var(--green)';
+      return `<div class="sbar-item"><div class="sbi-head"><span class="sbi-n">${s.skill} <span style="font-size:.6rem;color:var(--violet);font-family:var(--mono)">[${s.onetTerm||''}]</span></span><span class="sbi-l">${s.level}·${s.yearsExperience||0}yr</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:0;background:${col}" data-w="${pct}%"></div></div></div>`;
+    }).join('')}</div></div>`;
+
+  // Gap matrix
+  const gaps=d.skillGapAnalysis?.gaps||[];
+  html+=`<div class="panel" style="animation-delay:.15s">
+    <div class="ph"><div class="pi">🎯</div><div class="pt">Skill Gap Matrix</div>
+      <div class="pb-tag" style="background:rgba(244,63,94,.07);color:var(--red);border:1px solid rgba(244,63,94,.14)">${gaps.filter(g=>g.gapSeverity==='Critical').length} Critical</div></div>
+    <div class="pb">
+      <div class="gap-grid">${gaps.map(g=>{
+        const cls=g.gapSeverity==='Critical'?'gc-crit':g.gapSeverity==='Moderate'?'gc-mod':'gc-min';
+        const bc=g.gapSeverity==='Critical'?'gb-c':g.gapSeverity==='Moderate'?'gb-m':'gb-n';
+        return `<div class="gap-card ${cls}" title="${g.reasoning}">
+          <div class="gc-skill">${g.skill}</div>
+          <div class="gc-flow"><span style="color:var(--red)">${g.currentLevel}</span><span>→</span><span style="color:var(--green)">${g.requiredLevel}</span></div>
+          <span class="gc-badge ${bc}">${g.gapSeverity}</span></div>`;
+      }).join('')}</div>
+      ${d.skillGapAnalysis?.strengths?.length?`<div class="divd" style="margin-top:.875rem">Strengths</div>
+        <div class="str-list">${d.skillGapAnalysis.strengths.map(s=>`<div class="str-chip">✓ ${s}</div>`).join('')}</div>`:''}
+    </div></div>`;
+
+  // Roadmap
+  const phases=d.learningPathway?.phases||[];
+  html+=`<div class="panel" style="animation-delay:.2s">
+    <div class="ph"><div class="pi">🗺️</div><div class="pt">Adaptive Learning Roadmap</div>
+      <div class="pb-tag" style="background:var(--violeta);color:#c4b5fd;border:1px solid rgba(139,92,246,.18)">${d.learningPathway?.totalDuration||''}</div></div>
+    <div class="pb">
+      <div style="padding:.575rem .8rem;border-radius:var(--r);background:var(--s2);border:1px solid rgba(255,255,255,.04);font-size:.76rem;color:var(--muted);margin-bottom:1.125rem;line-height:1.7">
+        🎯 <strong style="color:var(--text)">Outcome:</strong> ${d.learningPathway?.expectedOutcome||''}</div>
+      <div class="roadmap">
+        ${phases.map((ph,i)=>{const dc=phaseColors[i%4];return `<div class="rm-phase">
+          <div class="rm-dot" style="background:${dc};color:#000">${ph.phaseNumber}</div>
+          <div class="rm-ph-head" onclick="togglePhase(${i})">
+            <div><div class="rm-ph-name" style="color:${dc}">${ph.phaseName}</div><div class="rm-ph-obj">${ph.objective}</div></div>
+            <div class="rm-ph-meta"><span>${ph.estimatedDuration}</span><span>${ph.courses?.length||0} courses</span></div>
+            <div class="rm-chevron" id="chv-${i}">▼</div>
+          </div>
+          <div class="rm-courses" id="rmb-${i}">
+            ${(ph.courses||[]).map(c=>{const pc=c.priority==='Must-have'?'p-must':c.priority==='Recommended'?'p-rec':'p-opt';
+              return `<div class="rm-course"><div class="rc-id">${c.courseId}</div>
+                <div class="rc-body"><div class="rc-title">${c.title}</div><div class="rc-why">${c.rationale}</div></div>
+                <div class="rc-right"><span class="rc-pri ${pc}">${c.priority}</span><span class="rc-wk">${c.estimatedCompletionWeeks}w</span></div>
+              </div>`;}).join('')}
+          </div></div>`;}).join('')}
+        ${showSkips&&d.learningPathway?.skippedCourses?.length?`
+          <div class="divd" style="margin-top:.75rem">Skipped — Already Proficient</div>
+          ${d.learningPathway.skippedCourses.map(sc=>`<div class="rm-course" style="opacity:.4;border-style:dashed;margin-top:.3rem">
+            <div class="rc-id" style="color:var(--green);background:rgba(34,197,94,.06);border-color:rgba(34,197,94,.14)">${sc.courseId}</div>
+            <div class="rc-body"><div class="rc-title" style="text-decoration:line-through;color:var(--muted)">${sc.title}</div>
+              <div style="font-size:.63rem;color:var(--green);font-family:var(--mono)">✓ ${sc.skipReason}</div></div>
+          </div>`).join('')}`:''}
+      </div></div></div>`;
+
+  // Radar
+  if (showRadar&&d.skillGapAnalysis?.radarData?.length) {
+    html+=`<div class="panel" style="animation-delay:.25s">
+      <div class="ph"><div class="pi">📡</div><div class="pt">Skills Radar</div>
+        <div class="pb-tag" style="background:var(--cyana);color:var(--cyan);border:1px solid rgba(0,245,212,.18)">O*NET Axes</div></div>
+      <div class="pb" style="display:flex;justify-content:center"><canvas id="radar-c" width="360" height="290"></canvas></div></div>`;
+  }
+
+  // Trace
+  if (showTrace) {
+    const rt=d.reasoningTrace||{};
+    html+=`<div class="panel" style="animation-delay:.3s">
+      <div class="ph"><div class="pi">🔍</div><div class="pt">AI Reasoning Trace</div>
+        <div class="pb-tag" style="background:rgba(34,197,94,.07);color:var(--green);border:1px solid rgba(34,197,94,.14)">Confidence: ${rt.confidenceScore||0}%</div></div>
+      <div class="pb">
+        ${[['O*NET Normalization',rt.onetNormalizationSummary],['Graph Traversal',rt.graphTraversalSummary],
+           ['Gap Logic',rt.gapIdentificationLogic],['Pathway Design',rt.pathwayDesignLogic],['Grounding',rt.groundingConfirmation]]
+          .filter(([,v])=>v).map(([k,v])=>`<div class="rt-block"><h4>${k}</h4><p>${v}</p></div>`).join('')}
+        ${rt.assumptions?.length?`<div class="rt-block"><h4>Assumptions</h4>${rt.assumptions.map(a=>`<p>→ ${a}</p>`).join('')}</div>`:''}
+      </div></div>`;
+  }
+
+  // X-ray
+  if (showXray) {
+    html+=`<div class="panel" style="animation-delay:.35s">
+      <div class="ph"><div class="pi">🔬</div><div class="pt">X-Ray — Raw JSON</div></div>
+      <div class="pb"><div class="xray-box">${JSON.stringify(d,null,2)}</div></div></div>`;
+  }
+
+  html+=`<div class="result-actions">
+    <button class="btn btn-ghost" onclick="clearAll()">← New Analysis</button>
+    <button class="btn btn-ghost" onclick="goPage('history')">📜 History</button>
+    <button class="btn btn-ghost" onclick="window.print()">📄 Export</button>
+  </div>`;
+
+  $el('main').innerHTML=html;
+  setTimeout(()=>document.querySelectorAll('.bar-fill[data-w]').forEach(e=>e.style.width=e.dataset.w),220);
+  if(showRadar&&d.skillGapAnalysis?.radarData?.length) setTimeout(()=>drawRadar(d.skillGapAnalysis.radarData,'radar-c'),420);
+}
+
+function togglePhase(i) {
+  const b=$el('rmb-'+i),c=$el('chv-'+i);
+  const h=b.style.display==='none';
+  b.style.display=h?'flex':'none'; if(c)c.textContent=h?'▼':'▶';
+}
+
+/* 
+   RADAR
+ */
+function drawRadar(data,cid) {
+  const cv=$el(cid); if(!cv)return;
+  const ctx=cv.getContext('2d'),W=360,H=290,cx=W/2,cy=H/2,r=95,n=Math.min(data.length,8),d8=data.slice(0,n);
+  ctx.clearRect(0,0,W,H);
+  for(let ring=1;ring<=4;ring++){ctx.beginPath();d8.forEach((_,i)=>{const a=(i/n)*2*Math.PI-Math.PI/2,x=cx+r*(ring/4)*Math.cos(a),y=cy+r*(ring/4)*Math.sin(a);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.closePath();ctx.strokeStyle='rgba(255,255,255,.055)';ctx.lineWidth=1;ctx.stroke();}
+  d8.forEach((_,i)=>{const a=(i/n)*2*Math.PI-Math.PI/2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));ctx.strokeStyle='rgba(255,255,255,.065)';ctx.stroke();});
+  const poly=(key,fill,stroke)=>{ctx.beginPath();d8.forEach((d,i)=>{const a=(i/n)*2*Math.PI-Math.PI/2,v=(d[key]||0)/100,x=cx+r*v*Math.cos(a),y=cy+r*v*Math.sin(a);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke();};
+  poly('required','rgba(139,92,246,.07)','rgba(139,92,246,.45)');
+  poly('candidate','rgba(0,245,212,.1)','rgba(0,245,212,.75)');
+  d8.forEach((d,i)=>{const a=(i/n)*2*Math.PI-Math.PI/2,v=(d.candidate||0)/100,x=cx+r*v*Math.cos(a),y=cy+r*v*Math.sin(a);
+    ctx.shadowColor='#00f5d4';ctx.shadowBlur=7;ctx.beginPath();ctx.arc(x,y,3.5,0,2*Math.PI);ctx.fillStyle='#00f5d4';ctx.fill();ctx.shadowBlur=0;
+    const lx=cx+(r+20)*Math.cos(a),ly=cy+(r+20)*Math.sin(a);ctx.fillStyle='rgba(255,255,255,.42)';ctx.font='700 8px Manrope';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText((d.axis||'').split(' ')[0].slice(0,8),lx,ly);});
+}
+
+/* 
+   HISTORY */
+function loadHistory() {
+  const el=$el('hist-list');
+  const all = LS.all('analyses').filter(a=>a.userId===STATE.user?.id);
+  if (!all.length) {
+    el.innerHTML=`<div style="text-align:center;padding:3rem"><div style="font-size:2.5rem;margin-bottom:1rem">📜</div><div style="color:var(--muted);margin-bottom:1rem">No analyses yet.</div><button class="btn btn-primary" onclick="goPage('app')">⚡ Run Your First Analysis</button></div>`;
+    return;
+  }
+  notify.info(`Loaded <strong>${all.length}</strong> saved analysis${all.length!==1?'es':''}`, 'History');
+  el.innerHTML=`<div style="display:flex;flex-direction:column;gap:.55rem">
+    ${all.map(a=>{
+      const sc=a.proficiencyScore>=70?'var(--green)':a.proficiencyScore>=40?'var(--amber)':'var(--red)';
+      return `<div class="hist-row" onclick="reloadAnalysis('${a.id}')">
+        <div style="font-family:var(--mono);font-size:1.3rem;font-weight:700;min-width:46px;color:${sc}">${a.proficiencyScore||0}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:.85rem">${a.jobTitle||'Analysis'}</div>
+          <div style="font-size:.7rem;color:var(--muted);margin-top:1px">${(a.resumeSnippet||'').slice(0,55)}…</div>
+          <div style="font-size:.63rem;color:var(--dim);margin-top:1px">⏱ ${a.totalTrainingHours||0}h · ${a.redundancyReduced||0}% saved</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.35rem;align-items:flex-end">
+          <button class="btn btn-danger" onclick="event.stopPropagation();deleteAnalysis('${a.id}')">🗑</button>
+          <div style="font-size:.6rem;color:var(--dim);font-family:var(--mono)">${new Date(a.createdAt).toLocaleDateString()}</div>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+}
+
+function reloadAnalysis(id) {
+  const a = LS.all('analyses').find(x=>x.id===id);
+  if (!a) { notify.err('Could not find this analysis','Not Found'); return; }
+  try {
+    const result = typeof a.fullResult==='string'?JSON.parse(a.fullResult):a.fullResult;
+    goPage('app');
+    setTimeout(()=>renderResults(result),100);
+    notify.info('Analysis reloaded — showing full results','Loaded');
+  } catch { notify.err('Could not parse this analysis','Parse Error'); }
+}
+
+function deleteAnalysis(id) {
+  if (!confirm('Delete this analysis? Cannot be undone.')) return;
+  LS.set('analyses', LS.all('analyses').filter(a=>a.id!==id));
+  notify.deleted('Analysis');
+  loadHistory();
+}
+
+/* 
+   PROGRESS
+ */
+function loadProgress() {
+  const el=$el('prog-content');
+  const uid=STATE.user?.id;
+  const progress = LS.all('progress').filter(p=>p.userId===uid);
+  const inProgress = progress.filter(p=>p.status==='in_progress');
+  const completed  = progress.filter(p=>p.status==='completed');
+
+  const getCourse = id => LS.all('courses').find(c=>c.id===id)||CATALOG.find(c=>c.id===id);
+
+  if (!inProgress.length&&!completed.length) {
+    el.innerHTML=`<div style="text-align:center;padding:3rem"><div style="font-size:2.5rem;margin-bottom:1rem">📈</div><div style="color:var(--muted);margin-bottom:1rem">No courses started yet.</div><button class="btn btn-primary" onclick="goPage('catalog')">Browse Catalog</button></div>`;
+    return;
+  }
+
+  let html='';
+  if (inProgress.length) {
+    html+=`<div class="divd" style="margin-bottom:.8rem">In Progress</div><div style="display:flex;flex-direction:column;gap:.55rem;margin-bottom:1.5rem">`;
+    html+=inProgress.map(p=>{
+      const c=getCourse(p.courseId)||{t:'Unknown Course',dom:'',level:''};
+      return `<div class="prog-card">
+        <div style="font-family:var(--mono);font-size:1.2rem;font-weight:700;min-width:46px;color:var(--amber)">${p.progressPct||0}%</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:.85rem">${c.t||c.title}</div>
+          <div style="font-size:.7rem;color:var(--muted)">${c.dom||c.domain} · ${c.level}</div>
+          <div class="bar-track" style="margin-top:.45rem"><div class="bar-fill" style="width:${p.progressPct||0}%;background:var(--amber)"></div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.35rem">
+          <button class="btn btn-primary btn-sm" onclick="updateProg('${p.courseId}',${Math.min((p.progressPct||0)+25,100)})">+25%</button>
+          <button class="btn btn-ghost btn-sm" onclick="completeCourse('${p.courseId}')">✓ Done</button>
+        </div>
+      </div>`;}).join('');
+    html+='</div>';
+  }
+  if (completed.length) {
+    html+=`<div class="divd" style="margin-bottom:.8rem">Completed</div><div style="display:flex;flex-direction:column;gap:.55rem">`;
+    html+=completed.map(p=>{
+      const c=getCourse(p.courseId)||{t:'Unknown',dom:'',level:''};
+      return `<div class="prog-card">
+        <div style="font-family:var(--mono);font-size:1.2rem;font-weight:700;min-width:46px;color:var(--green)">✓</div>
+        <div style="flex:1"><div style="font-weight:700;font-size:.85rem">${c.t||c.title}</div>
+          <div style="font-size:.7rem;color:var(--muted)">${c.dom||c.domain} · Score: ${p.score||100}%</div></div>
+        <span class="badge badge-active">Completed</span>
+      </div>`;}).join('');
+    html+='</div>';
+  }
+  el.innerHTML=html;
+}
+
+function updateProg(courseId, pct) {
+  const uid=STATE.user?.id;
+  let all=LS.all('progress');
+  const idx=all.findIndex(p=>p.userId===uid&&p.courseId===courseId);
+  if (idx===-1) all.push({userId:uid,courseId,status:'in_progress',progressPct:pct,score:0,startedAt:new Date().toISOString()});
+  else all[idx]={...all[idx],progressPct:pct};
+  LS.set('progress',all);
+  notify.progress(pct);
+  loadProgress();
+}
+
+function completeCourse(courseId) {
+  const uid=STATE.user?.id;
+  let all=LS.all('progress');
+  const idx=all.findIndex(p=>p.userId===uid&&p.courseId===courseId);
+  const c = LS.all('courses').find(x=>x.id===courseId)||CATALOG.find(x=>x.id===courseId);
+  if (idx===-1) all.push({userId:uid,courseId,status:'completed',progressPct:100,score:100,startedAt:new Date().toISOString(),completedAt:new Date().toISOString()});
+  else all[idx]={...all[idx],status:'completed',progressPct:100,score:100,completedAt:new Date().toISOString()};
+  LS.set('progress',all);
+  notify.complete(c?.t||c?.title||'Course');
+  loadProgress();
+}
+
+/* 
+   CATALOG
+ */
+function renderCatalog() {
+  const q=($el('cat-q')?.value||'').toLowerCase();
+  const DOMS=['All',...DOMAINS];
+  const fEl=$el('cat-filters');
+  if (!fEl.children.length) {
+    fEl.innerHTML=DOMS.map(d=>`<div class="cat-chip" onclick="STATE.catFilter='${d}';renderCatalog()">${d==='All'?'All Domains':d.split(' ')[0]}</div>`).join('');
+  }
+  fEl.querySelectorAll('.cat-chip').forEach(c=>{
+    const label=c.textContent;
+    c.classList.toggle('on',label===(STATE.catFilter==='All'?'All Domains':STATE.catFilter.split(' ')[0]));
+  });
+  const filtered=CATALOG.filter(c=>{
+    const mD=STATE.catFilter==='All'||c.dom===STATE.catFilter;
+    const mQ=!q||c.t.toLowerCase().includes(q)||c.id.toLowerCase().includes(q)||c.onet.toLowerCase().includes(q)||c.skill.toLowerCase().includes(q);
+    return mD&&mQ;
+  });
+  const lvBadge=l=>l==='Beginner'?'badge-beg':l==='Intermediate'?'badge-int':'badge-adv';
+  $el('cat-grid').innerHTML=filtered.map(c=>`
+    <div class="cat-card ${c.color}">
+      <div style="font-family:var(--mono);font-size:.58rem;color:var(--cyan);margin-bottom:.35rem;font-weight:700">${c.id} · ${c.onet}</div>
+      <div style="font-weight:700;font-size:.8rem;line-height:1.35;margin-bottom:.575rem">${c.t}</div>
+      <div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap">
+        <span class="badge ${lvBadge(c.level)}">${c.level}</span>
+        <span style="font-size:.68rem;color:var(--muted)">⏱ ${c.dur}</span>
+        <span style="font-size:.68rem;color:var(--muted)">📂 ${c.dom.split(' ')[0]}</span>
+        ${c.pre.length?`<span style="font-size:.6rem;color:var(--violet);font-family:var(--mono)">⟵ ${c.pre[0]}</span>`:''}
+      </div>
+    </div>`).join('');
+}
+
+/* 
+   ADMIN
+ */
+function showPane(name,el) {
+  document.querySelectorAll('.admin-pane').forEach(p=>p.classList.remove('on'));
+  $el('ap-'+name).classList.add('on');
+  document.querySelectorAll('.an-item').forEach(a=>a.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function initAdmin() {
+  loadAdminDash();loadAdminUsers();loadAdminCourses();loadAdminAnalyses();loadAdminConfig();populateLessonSel();
+}
+
+/* ── DASHBOARD ── */
+function loadAdminDash() {
+  const users=getUsers(), analyses=LS.all('analyses'), courses=LS.all('courses'), progress=LS.all('progress');
+  const completions=progress.filter(p=>p.status==='completed').length;
+  $el('adm-stats').innerHTML=`
+    <div class="adm-sc"><div class="adm-sv" style="color:var(--cyan)">${users.length}</div><div class="adm-sl">Users</div></div>
+    <div class="adm-sc"><div class="adm-sv" style="color:var(--violet)">${analyses.length}</div><div class="adm-sl">Analyses</div></div>
+    <div class="adm-sc"><div class="adm-sv" style="color:var(--green)">${courses.length}</div><div class="adm-sl">Courses</div></div>
+    <div class="adm-sc"><div class="adm-sv" style="color:var(--amber)">${completions}</div><div class="adm-sl">Completions</div></div>`;
+
+  const recentU=[...users].reverse().slice(0,5);
+  const recentA=analyses.slice(0,5);
+  const domStats=[...new Set(courses.map(c=>c.dom||c.domain))].map(d=>({domain:d,count:courses.filter(c=>(c.dom||c.domain)===d).length})).sort((a,b)=>b.count-a.count);
+
+  $el('adm-recent').innerHTML=`
+    <div class="panel">
+      <div class="ph"><div class="pi">👥</div><div class="pt">Recent Users</div></div>
+      <div class="pb" style="padding:0">
+        ${recentU.length ? recentU.map(u=>`
+          <div style="display:flex;align-items:center;gap:.7rem;padding:.575rem .875rem;border-bottom:1px solid rgba(255,255,255,.03)">
+            <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--violet));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;color:#000;flex-shrink:0">${(u.firstName?.[0]||u.username?.[0]||'?').toUpperCase()}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:600;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.username}</div>
+              <div style="font-size:.62rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.email}</div>
+            </div>
+            <span class="badge ${u.role==='admin'?'badge-admin':'badge-learner'}">${u.role}</span>
+          </div>`).join('') : '<div style="padding:1rem;color:var(--muted);font-size:.75rem;text-align:center">No users yet</div>'}
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div class="pi">📊</div><div class="pt">Courses by Domain</div></div>
+      <div class="pb">
+        ${domStats.map(d=>`
+          <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem">
+            <div style="width:80px;font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.domain?.split(' ')[0]||d.domain}</div>
+            <div class="bar-track" style="flex:1"><div class="bar-fill" style="width:${Math.min((d.count/10)*100,100)}%;background:var(--cyan)"></div></div>
+            <div style="font-family:var(--mono);font-size:.7rem;color:var(--cyan);min-width:20px;text-align:right">${d.count}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* 
+   ADMIN — USERS (full personal data management)
+ */
+let _openDrawerUserId = null;
+
+function openAddUserModal() {
+  openModal('Add New User',`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.875rem">
+      <div class="form-group"><div class="form-label">First Name</div><input class="form-input" id="nu-fn" placeholder="John"></div>
+      <div class="form-group"><div class="form-label">Last Name</div><input class="form-input" id="nu-ln" placeholder="Doe"></div>
+    </div>
+    <div class="form-group"><div class="form-label">Username</div><input class="form-input" id="nu-un" placeholder="john_doe"><div class="form-hint">Unique · letters, numbers, underscores</div></div>
+    <div class="form-group"><div class="form-label">Email Address</div><input class="form-input" id="nu-em" type="email" placeholder="john@company.com"></div>
+    <div class="form-group"><div class="form-label">Password</div><input class="form-input" id="nu-pw" type="password" placeholder="Min 6 characters"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.875rem;margin-bottom:.25rem">
+      <div class="form-group" style="margin-bottom:0"><div class="form-label">Role</div>
+        <select class="form-select" id="nu-role"><option value="learner">Learner</option><option value="admin">Admin</option></select></div>
+      <div class="form-group" style="margin-bottom:0"><div class="form-label">Status</div>
+        <select class="form-select" id="nu-status"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+    </div>
+    <div id="nu-err" class="form-err" style="display:none;margin-bottom:.75rem;margin-top:.5rem"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:.875rem" onclick="createUser()">✅ Create User</button>`);
+}
+
+function createUser() {
+  const un=$v('nu-un').trim(), em=$v('nu-em').trim(), pw=$v('nu-pw');
+  const fn=$v('nu-fn').trim(), ln=$v('nu-ln').trim();
+  const role=$v('nu-role'), isActive=$v('nu-status')==='true';
+  const errEl=$el('nu-err'); errEl.style.display='none';
+  if (!fn) { errEl.textContent='First name is required'; errEl.style.display='block'; return; }
+  if (!un) { errEl.textContent='Username is required'; errEl.style.display='block'; return; }
+  if (!em||!em.includes('@')) { errEl.textContent='Valid email is required'; errEl.style.display='block'; return; }
+  if (!pw||pw.length<6) { errEl.textContent='Password must be at least 6 characters'; errEl.style.display='block'; return; }
+  const users=getUsers();
+  if (users.find(u=>u.username===un)) { errEl.textContent='Username already taken'; errEl.style.display='block'; return; }
+  if (users.find(u=>u.email===em)) { errEl.textContent='Email already registered'; errEl.style.display='block'; return; }
+  const newUser={id:'usr-'+uid(),username:un,email:em,passwordHash:hashPw(pw),firstName:fn,lastName:ln,role,isActive,createdAt:new Date().toISOString()};
+  saveUsers([...users,newUser]);
+  closeModal();
+  notify.ok(`User <strong>${fn} ${ln}</strong> (@${un}) created as <strong>${role}</strong>.`,'User Created');
+  loadAdminUsers();
+}
+
+function loadAdminUsers() {
+  const q = ($el('usr-q')?.value||'').toLowerCase();
+  const rf = $el('usr-role-filter')?.value||'';
+  const users = getUsers().filter(u =>
+    (!q || u.username.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) ||
+     (u.firstName||'').toLowerCase().includes(q) || (u.lastName||'').toLowerCase().includes(q)) &&
+    (!rf || u.role === rf)
+  );
+
+  const avatarColors = {admin:'linear-gradient(135deg,#8b5cf6,#ec4899)', learner:'linear-gradient(135deg,var(--cyan),var(--blue))'};
+
+  $el('usr-cards').innerHTML = users.length ? users.map(u => {
+    const ini = ((u.firstName?.[0]||'')+(u.lastName?.[0]||'')).toUpperCase() || (u.username?.[0]||'?').toUpperCase();
+    const analyses = LS.all('analyses').filter(a=>a.userId===u.id).length;
+    const progress = LS.all('progress').filter(p=>p.userId===u.id);
+    const completed = progress.filter(p=>p.status==='completed').length;
+    const isMe = u.id === STATE.user?.id;
+    const isOpen = _openDrawerUserId === u.id;
+    return `
+    <div class="usr-card ${isOpen?'selected':''}" id="ucard-${u.id}">
+      <div class="usr-card-head">
+        <div class="usr-avatar" style="background:${avatarColors[u.role]||avatarColors.learner}">${ini}</div>
+        <div class="usr-card-meta">
+          <div class="usr-card-name">${u.firstName||''} ${u.lastName||''} ${isMe?'<span style="font-size:.6rem;color:var(--cyan);font-family:var(--mono)">(you)</span>':''}</div>
+          <div class="usr-card-email">${u.email}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:3px;align-items:flex-end">
+          <span class="badge ${u.role==='admin'?'badge-admin':'badge-learner'}">${u.role}</span>
+          <span class="badge ${u.isActive?'badge-active':'badge-inactive'}" style="font-size:.55rem">${u.isActive?'Active':'Inactive'}</span>
+        </div>
+      </div>
+      <div class="usr-card-body">
+        <div style="font-family:var(--mono);font-size:.68rem;color:var(--muted);margin-bottom:.625rem;word-break:break-all">@${u.username}</div>
+        <div class="usr-stat-row">
+          <div class="usr-stat"><div class="usr-stat-v" style="color:var(--cyan)">${analyses}</div><div class="usr-stat-l">Analyses</div></div>
+          <div class="usr-stat"><div class="usr-stat-v" style="color:var(--green)">${completed}</div><div class="usr-stat-l">Done</div></div>
+          <div class="usr-stat"><div class="usr-stat-v" style="color:var(--amber)">${progress.filter(p=>p.status==='in_progress').length}</div><div class="usr-stat-l">Active</div></div>
+        </div>
+        <div style="font-size:.65rem;color:var(--dim)">Joined ${new Date(u.createdAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</div>
+      </div>
+      <div class="usr-card-actions">
+        <button class="btn btn-primary btn-sm" style="flex:2;justify-content:center" onclick="openUserDrawer('${u.id}')">
+          ${isOpen?'✕ Close':'✏️ Edit & Details'}
+        </button>
+        ${!isMe?`<button class="btn btn-danger" onclick="deleteUser('${u.id}')">🗑 Delete</button>`:''}
+      </div>
+    </div>`;
+  }).join('') : `<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted)">No users found matching your search.</div>`;
+
+  // Re-render drawer if one is open
+  if (_openDrawerUserId) renderUserDrawer(_openDrawerUserId);
+}
+
+function openUserDrawer(uid) {
+  if (_openDrawerUserId === uid) {
+    // Toggle close
+    _openDrawerUserId = null;
+    $el('usr-drawer').style.display = 'none';
+    $el('usr-drawer').innerHTML = '';
+  } else {
+    _openDrawerUserId = uid;
+    renderUserDrawer(uid);
+    // Scroll drawer into view
+    setTimeout(()=>$el('usr-drawer').scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+  }
+  loadAdminUsers(); // refresh cards to update selected state
+}
+
+function renderUserDrawer(uid) {
+  const users = getUsers();
+  const u = users.find(x=>x.id===uid);
+  if (!u) { _openDrawerUserId=null; $el('usr-drawer').style.display='none'; return; }
+
+  const analyses = LS.all('analyses').filter(a=>a.userId===uid);
+  const progress = LS.all('progress').filter(p=>p.userId===uid);
+  const isMe = uid === STATE.user?.id;
+  const ini = ((u.firstName?.[0]||'')+(u.lastName?.[0]||'')).toUpperCase()||(u.username?.[0]||'?').toUpperCase();
+  const avatarColor = u.role==='admin'?'linear-gradient(135deg,#8b5cf6,#ec4899)':'linear-gradient(135deg,var(--cyan),var(--blue))';
+
+  const el = $el('usr-drawer');
+  el.style.display = 'block';
+  el.innerHTML = `
+  <div class="usr-drawer-inner">
+    <!-- Drawer header -->
+    <div style="display:flex;align-items:center;gap:1rem;padding:1.125rem 1.25rem;background:var(--s2);border-bottom:1px solid rgba(255,255,255,.06)">
+      <div class="usr-avatar" style="background:${avatarColor};width:48px;height:48px;font-size:1.1rem">${ini}</div>
+      <div style="flex:1">
+        <div style="font-weight:900;font-size:1rem;letter-spacing:-.02em">${u.firstName||''} ${u.lastName||''}</div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:2px">${u.email} · <span style="font-family:var(--mono);color:var(--cyan)">@${u.username}</span></div>
+      </div>
+      <span class="badge ${u.role==='admin'?'badge-admin':'badge-learner'}" style="font-size:.65rem;padding:3px 10px">${u.role}</span>
+      <button class="btn btn-ghost btn-sm" onclick="openUserDrawer('${uid}')">✕ Close</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="usr-drawer-tabs">
+      <div class="udt on" onclick="switchUserTab('profile','${uid}',this)">👤 Personal Info</div>
+      <div class="udt" onclick="switchUserTab('account','${uid}',this)">🔐 Account & Access</div>
+      <div class="udt" onclick="switchUserTab('activity','${uid}',this)">📊 Activity</div>
+      <div class="udt" onclick="switchUserTab('progress','${uid}',this)">📈 Course Progress</div>
+    </div>
+
+    <!-- TAB: Personal Info -->
+    <div class="udt-pane on" id="udp-profile-${uid}">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.875rem;margin-bottom:.875rem">
+        <div class="form-group" style="margin-bottom:0">
+          <div class="form-label">First Name</div>
+          <input class="form-input" id="ep-fn-${uid}" value="${esc(u.firstName||'')}">
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <div class="form-label">Last Name</div>
+          <input class="form-input" id="ep-ln-${uid}" value="${esc(u.lastName||'')}">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:.875rem">
+        <div class="form-label">Username</div>
+        <input class="form-input" id="ep-un-${uid}" value="${esc(u.username)}" ${isMe?'':''}
+          placeholder="Must be unique across all users">
+        <div class="form-hint">Letters, numbers and underscores only</div>
+      </div>
+      <div class="form-group" style="margin-bottom:1rem">
+        <div class="form-label">Email Address</div>
+        <input class="form-input" id="ep-em-${uid}" type="email" value="${esc(u.email)}">
+      </div>
+      <div id="ep-err-${uid}" class="form-err" style="display:none;margin-bottom:.75rem"></div>
+      <button class="btn btn-primary" onclick="saveUserProfile('${uid}')">💾 Save Personal Info</button>
+    </div>
+
+    <!-- TAB: Account & Access -->
+    <div class="udt-pane" id="udp-account-${uid}">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.875rem;margin-bottom:1.125rem">
+        <div class="form-group" style="margin-bottom:0">
+          <div class="form-label">Role</div>
+          <select class="form-select" id="ea-role-${uid}">
+            <option value="learner" ${u.role==='learner'?'selected':''}>Learner</option>
+            <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
+          </select>
+          <div class="form-hint">Admin has full panel access</div>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <div class="form-label">Account Status</div>
+          <select class="form-select" id="ea-status-${uid}">
+            <option value="true" ${u.isActive?'selected':''}>✅ Active</option>
+            <option value="false" ${!u.isActive?'selected':''}>🚫 Inactive (blocked)</option>
+          </select>
+          <div class="form-hint">Inactive users cannot sign in</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="margin-bottom:1.5rem" onclick="saveUserAccount('${uid}')">💾 Save Account Settings</button>
+
+      <div style="border-top:1px solid rgba(255,255,255,.06);padding-top:1.125rem">
+        <div style="font-weight:800;font-size:.85rem;margin-bottom:.125rem">🔑 Reset Password</div>
+        <div style="font-size:.72rem;color:var(--muted);margin-bottom:.875rem">Set a new password for this user. They will need to use it on next login.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.875rem;margin-bottom:.875rem">
+          <div class="form-group" style="margin-bottom:0">
+            <div class="form-label">New Password</div>
+            <input class="form-input" id="ea-pw1-${uid}" type="password" placeholder="Min 6 characters">
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <div class="form-label">Confirm Password</div>
+            <input class="form-input" id="ea-pw2-${uid}" type="password" placeholder="Repeat password">
+          </div>
+        </div>
+        <div id="ea-pw-err-${uid}" class="form-err" style="display:none;margin-bottom:.75rem"></div>
+        <button class="btn btn-outline" onclick="adminResetPassword('${uid}')">🔄 Reset Password</button>
+      </div>
+
+      ${!isMe ? `
+      <div style="border-top:1px solid rgba(255,255,255,.06);padding-top:1.125rem;margin-top:1.125rem">
+        <div style="font-weight:800;font-size:.85rem;margin-bottom:.125rem;color:var(--red)">⚠ Danger Zone</div>
+        <div style="font-size:.72rem;color:var(--muted);margin-bottom:.875rem">Permanently delete this user account and all their analyses and progress.</div>
+        <button class="btn btn-danger" onclick="deleteUser('${uid}')">🗑 Delete User Account</button>
+      </div>` : `
+      <div style="padding:.875rem;background:rgba(0,245,212,.04);border:1px solid rgba(0,245,212,.12);border-radius:10px;font-size:.75rem;color:var(--muted);margin-top:1rem">
+        💡 This is your own account. Some actions are restricted to prevent accidental lockout.
+      </div>`}
+    </div>
+
+    <!-- TAB: Activity -->
+    <div class="udt-pane" id="udp-activity-${uid}">
+      ${analyses.length ? `
+      <div style="margin-bottom:1rem">
+        <div style="font-weight:700;font-size:.85rem;margin-bottom:.75rem">📊 ${analyses.length} Saved Analyses</div>
+        <div style="display:flex;flex-direction:column;gap:0">
+          ${analyses.slice(0,8).map(a=>{
+            const sc=a.proficiencyScore>=70?'var(--green)':a.proficiencyScore>=40?'var(--amber)':'var(--red)';
+            return `<div class="activity-item">
+              <div class="act-dot" style="background:${sc}"></div>
+              <div class="act-body">
+                <div class="act-title">${a.jobTitle||'Analysis'} — <span style="font-family:var(--mono);color:${sc}">${a.proficiencyScore||0}/100</span></div>
+                <div class="act-meta">⏱ ${a.totalTrainingHours||0}h training · ${a.redundancyReduced||0}% saved · ${new Date(a.createdAt).toLocaleDateString()}</div>
+              </div>
+            </div>`;}).join('')}
+          ${analyses.length>8?`<div style="font-size:.7rem;color:var(--dim);padding:.5rem 0">…and ${analyses.length-8} more</div>`:''}
+        </div>
+      </div>` : '<div style="color:var(--muted);font-size:.8rem;padding:.5rem 0">No analyses saved yet.</div>'}
+    </div>
+
+    <!-- TAB: Course Progress -->
+    <div class="udt-pane" id="udp-progress-${uid}">
+      ${progress.length ? (() => {
+        const ip = progress.filter(p=>p.status==='in_progress');
+        const done = progress.filter(p=>p.status==='completed');
+        const getCourse = id => LS.all('courses').find(c=>c.id===id)||CATALOG.find(c=>c.id===id);
+        let h = '';
+        if (ip.length) {
+          h += `<div style="font-weight:700;font-size:.82rem;color:var(--amber);margin-bottom:.5rem">⏳ In Progress (${ip.length})</div>`;
+          h += ip.map(p=>{const c=getCourse(p.courseId);return `<div class="activity-item">
+            <div class="act-dot" style="background:var(--amber)"></div>
+            <div class="act-body" style="flex:1">
+              <div class="act-title">${c?.t||c?.title||p.courseId}</div>
+              <div style="margin-top:3px">
+                <div class="bar-track" style="max-width:200px"><div class="bar-fill" style="width:${p.progressPct||0}%;background:var(--amber)"></div></div>
+              </div>
+              <div class="act-meta">${p.progressPct||0}% complete · started ${new Date(p.startedAt).toLocaleDateString()}</div>
+            </div>
+          </div>`;}).join('');
+        }
+        if (done.length) {
+          h += `<div style="font-weight:700;font-size:.82rem;color:var(--green);margin:.875rem 0 .5rem">✅ Completed (${done.length})</div>`;
+          h += done.map(p=>{const c=getCourse(p.courseId);return `<div class="activity-item">
+            <div class="act-dot" style="background:var(--green)"></div>
+            <div class="act-body">
+              <div class="act-title">${c?.t||c?.title||p.courseId}</div>
+              <div class="act-meta">Score: ${p.score||100}% · ${p.completedAt?new Date(p.completedAt).toLocaleDateString():''}</div>
+            </div>
+          </div>`;}).join('');
+        }
+        return h;
+      })() : '<div style="color:var(--muted);font-size:.8rem;padding:.5rem 0">No course activity yet.</div>'}
+    </div>
+  </div>`;
+}
+
+function switchUserTab(tab, uid, el) {
+  const drawer = $el('usr-drawer');
+  drawer.querySelectorAll('.udt').forEach(t=>t.classList.remove('on'));
+  drawer.querySelectorAll('.udt-pane').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  const pane = $el(`udp-${tab}-${uid}`);
+  if (pane) pane.classList.add('on');
+}
+
+function saveUserProfile(uid) {
+  const users = getUsers(); const idx = users.findIndex(u=>u.id===uid); if(idx===-1)return;
+  const fn=$v(`ep-fn-${uid}`).trim(), ln=$v(`ep-ln-${uid}`).trim();
+  const un=$v(`ep-un-${uid}`).trim(), em=$v(`ep-em-${uid}`).trim();
+  const errEl=$el(`ep-err-${uid}`); errEl.style.display='none';
+
+  if (!un) { errEl.textContent='Username is required'; errEl.style.display='block'; return; }
+  if (!em || !em.includes('@')) { errEl.textContent='Valid email is required'; errEl.style.display='block'; return; }
+  // Check uniqueness (ignore self)
+  const dup = users.find(u=>u.id!==uid && (u.username===un||u.email===em));
+  if (dup) {
+    errEl.textContent = dup.username===un ? 'Username is already taken by another account' : 'Email is already registered to another account';
+    errEl.style.display='block'; return;
+  }
+
+  users[idx] = {...users[idx], firstName:fn, lastName:ln, username:un, email:em, updatedAt:new Date().toISOString()};
+  saveUsers(users);
+
+  // Update session if editing self
+  if (uid === STATE.user?.id) {
+    const s = LS.get('session');
+    if (s) { LS.set('session',{...s,firstName:fn,lastName:ln,username:un,email:em}); buildNav(); }
+  }
+
+  notify.ok(`Personal info for <strong>${un}</strong> saved successfully.`, 'Profile Saved');
+  loadAdminUsers();
+}
+
+function saveUserAccount(uid) {
+  const users = getUsers(); const idx = users.findIndex(u=>u.id===uid); if(idx===-1)return;
+  const role = $v(`ea-role-${uid}`);
+  const isActive = $v(`ea-status-${uid}`) === 'true';
+
+  if (uid === STATE.user?.id && role !== 'admin') {
+    notify.err("You can't remove your own admin role — you'd lock yourself out!",'Not Allowed'); return;
+  }
+
+  users[idx] = {...users[idx], role, isActive, updatedAt:new Date().toISOString()};
+  saveUsers(users);
+  notify.ok(`Account settings for <strong>${users[idx].username}</strong> updated.`, 'Account Updated');
+  loadAdminUsers();
+}
+
+function adminResetPassword(uid) {
+  const pw1 = $v(`ea-pw1-${uid}`), pw2 = $v(`ea-pw2-${uid}`);
+  const errEl = $el(`ea-pw-err-${uid}`); errEl.style.display='none';
+  if (!pw1) { errEl.textContent='Enter a new password'; errEl.style.display='block'; return; }
+  if (pw1.length<6) { errEl.textContent='Password must be at least 6 characters'; errEl.style.display='block'; return; }
+  if (pw1 !== pw2) { errEl.textContent='Passwords do not match'; errEl.style.display='block'; return; }
+
+  const users = getUsers(); const idx = users.findIndex(u=>u.id===uid); if(idx===-1)return;
+  users[idx] = {...users[idx], passwordHash:hashPw(pw1), updatedAt:new Date().toISOString()};
+  saveUsers(users);
+
+  // Clear the inputs
+  if($el(`ea-pw1-${uid}`)) $el(`ea-pw1-${uid}`).value='';
+  if($el(`ea-pw2-${uid}`)) $el(`ea-pw2-${uid}`).value='';
+
+  notify.ok(`Password for <strong>${users[idx].username}</strong> has been reset.`, 'Password Reset');
+}
+
+function deleteUser(id) {
+  if (id===STATE.user?.id) { notify.err("You can't delete your own account",'Not Allowed'); return; }
+  const u = getUsers().find(x=>x.id===id);
+  if (!confirm(`Permanently delete user "${u?.username||id}"?\n\nThis will also delete all their analyses and course progress. This action cannot be undone.`)) return;
+  saveUsers(getUsers().filter(u=>u.id!==id));
+  LS.set('analyses', LS.all('analyses').filter(a=>a.userId!==id));
+  LS.set('progress', LS.all('progress').filter(p=>p.userId!==id));
+  if (_openDrawerUserId===id) { _openDrawerUserId=null; $el('usr-drawer').style.display='none'; }
+  notify.deleted(`User ${u?.username||id}`);
+  loadAdminUsers();
+}
+
+/* ── COURSES ── */
+function loadAdminCourses() {
+  const courses=LS.all('courses');
+  const lessons=LS.all('lessons');
+  $el('crs-tbody').innerHTML=courses.map(c=>`
+    <tr>
+      <td><strong style="font-family:var(--mono);color:var(--cyan)">${c.id}</strong></td>
+      <td><strong>${c.t||c.title}</strong></td>
+      <td style="font-size:.7rem">${c.dom||c.domain}</td>
+      <td><span class="badge ${c.level==='Beginner'?'badge-beg':c.level==='Intermediate'?'badge-int':'badge-adv'}">${c.level}</span></td>
+      <td>${c.dur||c.duration+'h'}</td>
+      <td>${lessons.filter(l=>l.courseId===c.id&&l.isActive).length}</td>
+      <td><span class="badge ${c.isActive?'badge-active':'badge-inactive'}">${c.isActive!==false?'Active':'Hidden'}</span></td>
+      <td><div style="display:flex;gap:.3rem">
+        <button class="btn btn-ghost btn-sm" onclick="openEditCourse('${c.id}','${esc(c.t||c.title)}','${c.level}')">Edit</button>
+        <button class="btn btn-danger" onclick="delCourse('${c.id}')">Del</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function openAddCourseModal() {
+  const DOMS=['Software Engineering','Data Science','Product Management','Design','Operations','Leadership','Cybersecurity','Finance'];
+  openModal('Add Course',`
+    <div class="grid-2">
+      <div class="form-group"><div class="form-label">Course ID</div><input class="form-input" id="nc-id" placeholder="XX-011"></div>
+      <div class="form-group"><div class="form-label">Duration</div><input class="form-input" id="nc-dur" placeholder="10h"></div>
+    </div>
+    <div class="form-group"><div class="form-label">Title</div><input class="form-input" id="nc-title"></div>
+    <div class="grid-2">
+      <div class="form-group"><div class="form-label">Domain</div><select class="form-select" id="nc-dom">${DOMS.map(d=>`<option>${d}</option>`).join('')}</select></div>
+      <div class="form-group"><div class="form-label">Level</div><select class="form-select" id="nc-lvl"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+    </div>
+    <div id="nc-err" class="form-err" style="display:none;margin-bottom:.5rem"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="createCourse()">Create Course</button>`);
+}
+
+function createCourse() {
+  const id=$v('nc-id').trim(),title=$v('nc-title').trim(),dom=$v('nc-dom'),level=$v('nc-lvl'),dur=$v('nc-dur').trim();
+  const errEl=$el('nc-err'); errEl.style.display='none';
+  if (!id||!title) { errEl.textContent='ID and Title required'; errEl.style.display='block'; return; }
+  const courses=LS.all('courses');
+  if (courses.find(c=>c.id===id)) { errEl.textContent='Course ID already exists'; errEl.style.display='block'; return; }
+  const COLORS={Software:'cc-se',Data:'cc-ds',Product:'cc-pm',Design:'cc-des',Operations:'cc-ops',Leadership:'cc-ls',Cybersecurity:'cc-cyb',Finance:'cc-fin'};
+  const col=COLORS[dom.split(' ')[0]]||'cc-se';
+  courses.push({id,t:title,dom,skill:title.split(' ')[0],onet:'General',level,dur:dur||'10h',pre:[],color:col,isActive:true,createdAt:new Date().toISOString()});
+  LS.set('courses',courses);
+  closeModal(); notify.ok(`Course <strong>${id}</strong> added to catalog`,'Course Created'); loadAdminCourses();
+}
+
+function openEditCourse(id,title,level) {
+  openModal('Edit Course: '+id,`
+    <div class="form-group"><div class="form-label">Title</div><input class="form-input" id="ec-title" value="${title}"></div>
+    <div class="grid-2">
+      <div class="form-group"><div class="form-label">Level</div><select class="form-select" id="ec-lvl">
+        ${['Beginner','Intermediate','Advanced'].map(l=>`<option ${l===level?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="form-group"><div class="form-label">Status</div><select class="form-select" id="ec-active">
+        <option value="true">Active</option><option value="false">Hidden</option></select></div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="saveCourse('${id}')">Save Changes</button>`);
+}
+
+function saveCourse(id) {
+  const courses=LS.all('courses'); const idx=courses.findIndex(c=>c.id===id); if(idx===-1)return;
+  courses[idx]={...courses[idx],t:$v('ec-title'),level:$v('ec-lvl'),isActive:$v('ec-active')==='true'};
+  LS.set('courses',courses);
+  closeModal(); notify.ok(`Course <strong>${id}</strong> updated`,'Course Updated'); loadAdminCourses();
+}
+
+function delCourse(id) {
+  if (!confirm(`Delete course ${id}?`)) return;
+  LS.set('courses', LS.all('courses').filter(c=>c.id!==id));
+  LS.set('lessons', LS.all('lessons').filter(l=>l.courseId!==id));
+  notify.deleted(`Course ${id}`); loadAdminCourses();
+}
+
+/* ── LESSONS ── */
+function populateLessonSel() {
+  const sel=$el('lesson-crs-sel');
+  const courses=LS.all('courses');
+  sel.innerHTML='<option value="">— choose a course —</option>'+
+    courses.map(c=>`<option value="${c.id}">${c.id} — ${c.t||c.title}</option>`).join('');
+}
+
+function loadLessons() {
+  const cid=$v('lesson-crs-sel'), el=$el('lessons-area');
+  if (!cid) { el.innerHTML=''; return; }
+  const lessons=LS.all('lessons').filter(l=>l.courseId===cid).sort((a,b)=>a.order-b.order);
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem">
+      <div style="font-weight:700">${lessons.length} lessons</div>
+      <button class="btn btn-primary btn-sm" onclick="openAddLesson('${cid}',${lessons.length+1})">+ Add Lesson</button>
+    </div>
+    <div class="panel"><div class="pb" style="padding:0;overflow-x:auto"><table class="tbl">
+      <thead><tr><th>#</th><th>Title</th><th>Type</th><th>Duration</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${lessons.map(l=>`<tr>
+        <td><strong>${l.order}</strong></td>
+        <td><strong>${l.title}</strong></td>
+        <td><span class="badge badge-learner">${l.type}</span></td>
+        <td>${l.duration}min</td>
+        <td><span class="badge ${l.isActive?'badge-active':'badge-inactive'}">${l.isActive?'Active':'Hidden'}</span></td>
+        <td><div style="display:flex;gap:.3rem">
+          <button class="btn btn-ghost btn-sm" onclick="openEditLesson('${l.id}','${esc(l.title)}','${l.type}',${l.duration})">Edit</button>
+          <button class="btn btn-danger" onclick="delLesson('${l.id}')">Del</button>
+        </div></td>
+      </tr>`).join('')}</tbody></table></div></div>`;
+}
+
+function openAddLesson(cid, ord) {
+  openModal('Add Lesson',`
+    <div class="form-group"><div class="form-label">Title</div><input class="form-input" id="nl-title" placeholder="Introduction to…"></div>
+    <div class="grid-2">
+      <div class="form-group"><div class="form-label">Type</div><select class="form-select" id="nl-type">
+        <option>video</option><option>reading</option><option>interactive</option><option>assessment</option><option>quiz</option></select></div>
+      <div class="form-group"><div class="form-label">Duration (min)</div><input class="form-input" id="nl-dur" type="number" value="30"></div>
+    </div>
+    <div class="form-group"><div class="form-label">Content / Description</div><textarea class="form-textarea" id="nl-content" rows="2"></textarea></div>
+    <div id="nl-err" class="form-err" style="display:none;margin-bottom:.5rem"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="addLesson('${cid}',${ord})">Upload Lesson</button>`);
+}
+
+function addLesson(cid, ord) {
+  const title=$v('nl-title').trim();
+  const errEl=$el('nl-err'); errEl.style.display='none';
+  if (!title) { errEl.textContent='Title is required'; errEl.style.display='block'; return; }
+  const lessons=LS.all('lessons');
+  lessons.push({id:`${cid}-L${ord}-${uid().slice(0,5)}`,courseId:cid,title,type:$v('nl-type'),
+    duration:parseInt($v('nl-dur'))||30,content:$v('nl-content'),order:ord,isActive:true});
+  LS.set('lessons',lessons);
+  closeModal(); notify.ok(`Lesson <strong>"${title}"</strong> uploaded to course`,'Lesson Uploaded'); loadLessons();
+}
+
+function openEditLesson(id, title, type, duration) {
+  openModal('Edit Lesson',`
+    <div class="form-group"><div class="form-label">Title</div><input class="form-input" id="el-title" value="${title}"></div>
+    <div class="grid-2">
+      <div class="form-group"><div class="form-label">Type</div><select class="form-select" id="el-type">
+        ${['video','reading','interactive','assessment','quiz'].map(t=>`<option ${t===type?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="form-group"><div class="form-label">Duration (min)</div><input class="form-input" id="el-dur" type="number" value="${duration}"></div>
+    </div>
+    <div class="form-group"><div class="form-label">Status</div><select class="form-select" id="el-active">
+      <option value="true">Active</option><option value="false">Hidden</option></select></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="saveLesson('${id}')">Save Changes</button>`);
+}
+
+function saveLesson(id) {
+  const lessons=LS.all('lessons'); const idx=lessons.findIndex(l=>l.id===id); if(idx===-1)return;
+  const title=$v('el-title');
+  lessons[idx]={...lessons[idx],title,type:$v('el-type'),duration:parseInt($v('el-dur'))||30,isActive:$v('el-active')==='true'};
+  LS.set('lessons',lessons);
+  closeModal(); notify.ok(`Lesson <strong>"${title}"</strong> updated`,'Lesson Updated'); loadLessons();
+}
+
+function delLesson(id) {
+  if (!confirm('Delete this lesson?')) return;
+  LS.set('lessons', LS.all('lessons').filter(l=>l.id!==id));
+  notify.deleted('Lesson'); loadLessons();
+}
+
+/* ── ANALYSES (admin view) ── */
+function loadAdminAnalyses() {
+  const analyses=LS.all('analyses');
+  const users=getUsers();
+  $el('ana-tbody').innerHTML=analyses.map(a=>{
+    const u=users.find(x=>x.id===a.userId);
+    return `<tr>
+      <td><strong>${u?.username||'Unknown'}</strong><br><span style="font-size:.62rem">${u?.email||''}</span></td>
+      <td>${a.jobTitle||'—'}</td>
+      <td><strong style="color:${a.proficiencyScore>=70?'var(--green)':a.proficiencyScore>=40?'var(--amber)':'var(--red)'}">${a.proficiencyScore||0}</strong>/100</td>
+      <td>${a.totalTrainingHours||0}h</td>
+      <td style="font-size:.68rem">${new Date(a.createdAt).toLocaleDateString()}</td>
+    </tr>`;}).join('');
+}
+
+/* ── CONFIG ── */
+function loadAdminConfig() {
+  const configs = LS.all('config');
+
+  // Default descriptions for known keys
+  const META = {
+    site_name:        {icon:'🏷️', label:'Site Name',         desc:'Brand name shown in the nav bar and browser tab title'},
+    site_tagline:     {icon:'💬', label:'Site Tagline',       desc:'Subtitle shown in the hero area on the landing page'},
+    primary_color:    {icon:'🎨', label:'Primary Color',      desc:'Main accent color for buttons, highlights, links, and active states. Use a hex code like #00f5d4'},
+    accent_color:     {icon:'🎨', label:'Accent Color',       desc:'Secondary color for violet highlights and badges. Use a hex code like #8b5cf6'},
+    allow_registration:{icon:'🔓',label:'Allow Registration', desc:'Set to true or false. When false, new users cannot create accounts — only admins can add users manually'},
+    welcome_message:  {icon:'👋', label:'Welcome Message',    desc:'Personal greeting shown on the user home dashboard after logging in'},
+    footer_text:      {icon:'📝', label:'Footer Text',        desc:'Text displayed in the footer bar at the bottom of every page'},
+    hero_tagline:     {icon:'✨', label:'Hero Chip Label',    desc:'Small label chip shown above the main headline on the landing page'},
+    hero_description: {icon:'📄', label:'Hero Description',   desc:'The main paragraph text on the landing page under the headline'},
+    maintenance_mode: {icon:'🔧', label:'Maintenance Mode',   desc:'Set to true to show a maintenance warning banner across the top of the site for all users'},
+    max_analyses:     {icon:'📊', label:'Max Analyses Stored', desc:'Maximum number of analyses kept per user in localStorage (older ones are removed when limit is reached)'},
+    version:          {icon:'🔢', label:'Version Label',      desc:'Version string displayed in the site footer'},
+  };
+
+  $el('config-grid').innerHTML = `
+    <div style="background:rgba(0,245,212,.04);border:1px solid rgba(0,245,212,.1);border-radius:var(--rl);padding:1rem 1.125rem;margin-bottom:1.25rem;display:flex;gap:.875rem;align-items:flex-start">
+      <div style="font-size:1.25rem;flex-shrink:0">💡</div>
+      <div>
+        <div style="font-weight:700;font-size:.82rem;margin-bottom:.25rem">How Site Config Works</div>
+        <div style="font-size:.73rem;color:var(--muted);line-height:1.75">
+          Every key you save here is applied <strong style="color:var(--text)">live immediately</strong> — no reload needed.
+          Colors update the whole UI. Text updates nav, footer and landing page.
+          Boolean fields accept <code style="color:var(--cyan)">true</code> or <code style="color:var(--cyan)">false</code>.
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.875rem">
+      ${configs.map(c => {
+        const meta = META[c.key] || {icon:'⚙️', label:c.key, desc:'Custom configuration value'};
+        const isColor = c.type==='color';
+        const isBool  = c.type==='boolean';
+        return `<div class="panel" style="transition:box-shadow .2s">
+          <div class="ph" style="gap:.625rem">
+            <div class="pi" style="font-size:1rem">${meta.icon}</div>
+            <div style="flex:1;min-width:0">
+              <div class="pt" style="font-size:.8rem">${meta.label}</div>
+              <div style="font-family:var(--mono);font-size:.58rem;color:var(--muted);margin-top:1px">${c.key}</div>
+            </div>
+            <span class="badge ${c.type==='color'?'badge-int':c.type==='boolean'?'badge-learner':'badge-admin'}" style="flex-shrink:0">${c.type}</span>
+          </div>
+          <div class="pb">
+            <div style="font-size:.7rem;color:var(--muted);line-height:1.6;margin-bottom:.75rem">${meta.desc}</div>
+            <div style="display:flex;gap:.5rem;align-items:center">
+              ${isColor ? `<div id="color-swatch-${c.key}" style="width:28px;height:28px;border-radius:6px;background:${c.value};border:1px solid rgba(255,255,255,.1);flex-shrink:0;transition:background .2s"></div>` : ''}
+              ${isBool ? `
+                <select class="form-select" id="cfg-${c.key}" style="flex:1" onchange="document.getElementById('cfg-${c.key}').value=this.value">
+                  <option value="true" ${c.value==='true'?'selected':''}>true — enabled</option>
+                  <option value="false" ${c.value==='false'?'selected':''}>false — disabled</option>
+                </select>` : `
+                <input class="form-input" id="cfg-${c.key}" value="${esc(c.value)}" style="flex:1"
+                  ${isColor?`type="color" oninput="document.getElementById('color-swatch-${c.key}').style.background=this.value"`:``}
+                  placeholder="${c.value}">`}
+              <button class="btn btn-primary btn-sm" onclick="saveConfig('${c.key}')" style="flex-shrink:0">Apply</button>
+            </div>
+            ${isColor?`<div style="font-size:.62rem;color:var(--dim);margin-top:.4rem">Current: <code style="color:var(--cyan)">${c.value}</code> — click the color picker to change</div>`:''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function saveConfig(key) {
+  const val=$v('cfg-'+key);
+  const configs=LS.all('config');
+  const idx=configs.findIndex(c=>c.key===key);
+  if (idx===-1) configs.push({key,value:val,type:'string'}); else configs[idx].value=val;
+  LS.set('config',configs);
+  applyConfig();  // ← Live apply immediately
+  notify.ok(`<strong>${key}</strong> updated — changes applied live`, 'Config Saved');
+}
+
+function openAddConfigModal() {
+  openModal('Add Config Key',`
+    <div class="form-group"><div class="form-label">Key</div><input class="form-input" id="nk-key" placeholder="my_feature_flag"></div>
+    <div class="form-group"><div class="form-label">Value</div><input class="form-input" id="nk-val"></div>
+    <div class="form-group"><div class="form-label">Type</div><select class="form-select" id="nk-type">
+      <option>string</option><option>boolean</option><option>number</option><option>color</option></select></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="addConfig()">Add</button>`);
+}
+
+function addConfig() {
+  const key=$v('nk-key').trim();
+  if (!key) return;
+  const configs=LS.all('config');
+  configs.push({key,value:$v('nk-val'),type:$v('nk-type')});
+  LS.set('config',configs);
+  closeModal(); notify.ok(`Config key <strong>${key}</strong> added`,'Config Added'); loadAdminConfig();
+}
+
+/* ══════════════════════════════════════════════
+   PROFILE / PASSWORD
+══════════════════════════════════════════════ */
+function openProfileModal() {
+  const u=STATE.user||{};
+  const ini=((u.firstName?.[0]||'')+(u.lastName?.[0]||'')).toUpperCase()||(u.username?.[0]||'?').toUpperCase();
+  openModal('My Profile',`
+    <div style="text-align:center;margin-bottom:1.375rem">
+      <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--violet));margin:0 auto .8rem;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:#000">${ini}</div>
+      <div style="font-weight:800;font-size:.95rem">${u.firstName||''} ${u.lastName||''}</div>
+      <div style="font-size:.72rem;color:var(--muted);margin-top:1px">${u.email}</div>
+      <span class="badge ${u.role==='admin'?'badge-admin':'badge-learner'}" style="margin-top:.45rem;display:inline-block">${u.role}</span>
+    </div>
+    <div class="form-group"><div class="form-label">Username</div><div class="form-input" style="opacity:.55;cursor:default">${u.username}</div></div>
+    <div class="form-group"><div class="form-label">Email</div><div class="form-input" style="opacity:.55;cursor:default">${u.email}</div></div>
+    <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center;margin-top:.2rem" onclick="closeModal();openPasswordModal()">🔑 Change Password</button>`);
+}
+
+function openPasswordModal() {
+  openModal('Change Password',`
+    <div class="form-group"><div class="form-label">Current Password</div><input class="form-input" id="cp-cur" type="password"></div>
+    <div class="form-group"><div class="form-label">New Password</div><input class="form-input" id="cp-new" type="password" placeholder="Min 6 chars"></div>
+    <div id="cp-err" class="form-err" style="display:none;margin-bottom:.55rem"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="changePassword()">Change Password</button>`);
+}
+
+function openApiKeyModal() {
+  const current = LS.get('apiKey');
+  openModal('🤖 Anthropic API Key', `
+    <div style="background:rgba(0,245,212,.05);border:1px solid rgba(0,245,212,.12);border-radius:10px;padding:.875rem;margin-bottom:1.25rem;font-size:.76rem;color:var(--muted);line-height:1.75">
+      Your key is stored only in this browser's localStorage. It is sent only to <strong style="color:var(--text)">api.anthropic.com</strong> when you generate a pathway.
+    </div>
+    <div class="form-group">
+      <div class="form-label">API Key ${current && current!=='null' ?'<span style="color:var(--green);font-size:.65rem;margin-left:4px">● Saved</span>':'<span style="color:var(--red);font-size:.65rem;margin-left:4px">○ Not set</span>'}</div>
+      <input class="form-input" id="ak-input" type="password"
+        value="${(current && current!=='null') ? current : ''}"
+        placeholder="sk-ant-api03-…"
+        style="font-family:var(--mono);font-size:.78rem;letter-spacing:.04em">
+      <div class="form-hint">Get your key at <a href="https://console.anthropic.com" target="_blank" style="color:var(--cyan)">console.anthropic.com</a></div>
+    </div>
+    <div style="display:flex;gap:.5rem;margin-top:.25rem">
+      <button class="btn btn-danger" style="flex:1;justify-content:center" onclick="LS.set('apiKey',null);closeModal();notify.info('API key cleared. You will be asked again on next analysis.','API Key Cleared');">🗑 Clear Key</button>
+      <button class="btn btn-primary" style="flex:2;justify-content:center" onclick="
+        const k=document.getElementById('ak-input').value.trim();
+        if(!k){notify.warn('Enter a key first','No Key');return;}
+        if(!k.startsWith('sk-ant')){notify.err('Invalid key format — must start with sk-ant…','Invalid Key');return;}
+        LS.set('apiKey',k);closeModal();notify.ok('API key saved. Ready to generate pathways!','API Key Saved');
+      ">💾 Save Key</button>
+    </div>`);
+}
+
+function changePassword() {
+  const cur=$v('cp-cur'), nw=$v('cp-new');
+  const errEl=$el('cp-err'); errEl.style.display='none';
+  if (!cur||!nw) { errEl.textContent='Both fields required'; errEl.style.display='block'; return; }
+  if (nw.length<6) { errEl.textContent='Min 6 characters'; errEl.style.display='block'; return; }
+  const users=getUsers(); const idx=users.findIndex(u=>u.id===STATE.user?.id); if(idx===-1)return;
+  if (!checkPw(cur,users[idx].passwordHash)) {
+    errEl.textContent='Current password is incorrect'; errEl.style.display='block';
+    notify.err('The current password you entered is incorrect','Password Mismatch'); return;
+  }
+  users[idx].passwordHash=hashPw(nw);
+  saveUsers(users);
+  closeModal(); notify.ok('Your password has been updated. Use it next time you sign in.','Password Changed');
+}
+
+/* 
+   MODAL HELPERS
+ */
+function openModal(title,body) {
+  $el('gen-modal-title').textContent=title;
+  $el('gen-modal-body').innerHTML=body;
+  $el('gen-modal').style.display='flex';
+}
+function closeModal() { $el('gen-modal').style.display='none'; }
+
+/* 
+   UTILS
+ */
+function $el(id) { return document.getElementById(id); }
+function $v(id)  { const e=$el(id); return e?e.value:''; }
+function esc(s)  { return (s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+
+/* 
+   CONFIG APPLY — reads localStorage config and
+   updates every part of the UI it controls
+ */
+function cfg(key, fallback='') {
+  const configs = LS.all('config');
+  return configs.find(c=>c.key===key)?.value ?? fallback;
+}
+
+function applyConfig() {
+  const siteName    = cfg('site_name',     'Unified Onboarding Platform');
+  const tagline     = cfg('site_tagline',  'AI-Adaptive Onboarding Engine');
+  const primaryColor= cfg('primary_color', '#00f5d4');
+  const accentColor = cfg('accent_color',  '#8b5cf6');
+  const footerText  = cfg('footer_text',   'Unified Coders · Unified CodeForge 2025');
+  const heroCip     = cfg('hero_tagline',  tagline);
+  const heroDesc    = cfg('hero_description', '');
+  const maintenance = cfg('maintenance_mode','false') === 'true';
+  const version     = cfg('version',       '3.0');
+
+  /* ── Page title ── */
+  document.title = siteName + ' — AI Adaptive Onboarding';
+
+  /* ── Nav brand ── */
+  const brandEl = $el('cfg-brand-text');
+  if (brandEl) {
+    const mid = Math.ceil(siteName.length / 2);
+    const p1 = siteName.slice(0, mid);
+    const p2 = siteName.slice(mid);
+    brandEl.innerHTML = `${p1}<span class="brand-accent">${p2}</span>`;
+  }
+
+  /* ── CSS color variables (live theme) ── */
+  const root = document.documentElement;
+  // Validate hex color before applying
+  const isHex = c => /^#[0-9a-fA-F]{3,8}$/.test(c);
+  if (isHex(primaryColor)) {
+    root.style.setProperty('--cyan', primaryColor);
+    // Derive alpha version from primary
+    const r = parseInt(primaryColor.slice(1,3),16);
+    const g = parseInt(primaryColor.slice(3,5),16);
+    const b = parseInt(primaryColor.slice(5,7),16);
+    root.style.setProperty('--cyana', `rgba(${r},${g},${b},0.09)`);
+  }
+  if (isHex(accentColor)) {
+    root.style.setProperty('--violet', accentColor);
+    const r = parseInt(accentColor.slice(1,3),16);
+    const g = parseInt(accentColor.slice(3,5),16);
+    const b = parseInt(accentColor.slice(5,7),16);
+    root.style.setProperty('--violeta', `rgba(${r},${g},${b},0.09)`);
+  }
+
+  /* ── Hero page ── */
+  const chipEl = $el('cfg-hero-chip');
+  if (chipEl) chipEl.textContent = heroCip;
+  const descEl = $el('cfg-hero-desc');
+  if (descEl && heroDesc) descEl.textContent = heroDesc;
+
+  /* ── Footer ── */
+  const footerEl = $el('cfg-footer-text');
+  if (footerEl) footerEl.textContent = footerText;
+  const versionEl = $el('cfg-footer-version');
+  if (versionEl) versionEl.textContent = 'v' + version;
+
+  /* ── Maintenance banner ── */
+  let banner = $el('maintenance-banner');
+  if (maintenance) {
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'maintenance-banner';
+      banner.style.cssText = 'position:fixed;top:54px;left:0;right:0;z-index:250;background:linear-gradient(90deg,rgba(245,158,11,.15),rgba(244,63,94,.12));border-bottom:1px solid rgba(245,158,11,.3);padding:.5rem 1.25rem;display:flex;align-items:center;justify-content:center;gap:.625rem;font-size:.75rem;font-weight:700;color:var(--amber);backdrop-filter:blur(8px)';
+      banner.innerHTML = '<span>⚠️</span><span>Maintenance mode is enabled — some features may be unavailable</span>';
+      document.body.insertBefore(banner, document.body.firstChild.nextSibling);
+    }
+  } else if (banner) { banner.remove(); }
+}
+
+
+document.addEventListener('DOMContentLoaded', () => {
+  seed();
+  applyConfig();   // ← Apply all site config on every page load
+  buildNav();
+  initSidebar();
+  renderCatalog();
+  if (STATE.user) { goPage('home'); } else { goPage('landing'); }
+  document.addEventListener('keydown', e => { if(e.key==='Escape'){closeModal();closeAuthModal();} });
+
+  const shown = sessionStorage.getItem('pf:welcome');
+  if (!shown) {
+    setTimeout(()=>notify.info('All data stored in your browser. No server needed!','Running Locally'),1200);
+    sessionStorage.setItem('pf:welcome','1');
+  }
+});
+</script>
+<footer id="site-footer" style="background:var(--s1);border-top:1px solid rgba(255,255,255,.04);padding:.875rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;position:relative;z-index:1">
+  <div style="font-family:var(--mono);font-size:.62rem;color:var(--dim)" id="cfg-footer-text">Unified Coders· Unified CodeForge</div>
+  <div style="display:flex;align-items:center;gap:1rem">
+    <div style="font-size:.62rem;color:var(--dim)">◈ LocalStorage · No server · 100% private</div>
+    <div style="font-size:.62rem;color:var(--dim);font-family:var(--mono)" id="cfg-footer-version">v3.0</div>
+  </div>
+</footer>
+
+</body>
+</html>
